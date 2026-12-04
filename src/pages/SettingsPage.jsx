@@ -422,11 +422,11 @@ export function SettingsPage() {
                 <label className="block text-sm font-medium text-gray-700">Tipo de Entrega</label>
                 <div className="flex gap-4">
                   <label className="flex items-center">
-                    <input type="radio" name="delivery_type" value="platform" checked={profileData.delivery_type === 'platform'} onChange={handleChange} disabled={!isEditing} className="form-radio h-4 w-4 text-indigo-600"/>
+                    <input type="radio" name="delivery_type" value="platform" checked={profileData.delivery_type === 'platform'} onChange={handleChange} disabled={!isEditing} className="h-4 w-4 accent-orange-500"/>
                     <span className="ml-2 text-gray-800">Entrega da Plataforma (frete dinâmico)</span>
                   </label>
                   <label className="flex items-center">
-                    <input type="radio" name="delivery_type" value="own" checked={profileData.delivery_type === 'own'} onChange={handleChange} disabled={!isEditing} className="form-radio h-4 w-4 text-indigo-600"/>
+                    <input type="radio" name="delivery_type" value="own" checked={profileData.delivery_type === 'own'} onChange={handleChange} disabled={!isEditing} className="h-4 w-4 accent-orange-500"/>
                     <span className="ml-2 text-gray-800">Entrega Própria (frete fixo)</span>
                   </label>
                 </div>

@@ -280,7 +280,7 @@ export function MenuItemModal({ onClose, onItemAdded, onItemUpdated, itemToEdit 
                     </div>
                     <div>
                         <label className="flex items-center text-sm font-medium text-gray-700 cursor-pointer min-h-[44px]">
-                            <input type="checkbox" name="is_available" checked={formData.is_available} onChange={handleChange} className="form-checkbox h-4 w-4 text-primary rounded"/>
+                            <input type="checkbox" name="is_available" checked={formData.is_available} onChange={handleChange} className="h-4 w-4 rounded accent-orange-500"/>
                             <span className="ml-2">Disponível para Venda</span>
                         </label>
                     </div>
@@ -289,7 +289,7 @@ export function MenuItemModal({ onClose, onItemAdded, onItemUpdated, itemToEdit 
                         mudam o que acontece com o item na hora da venda. */}
                     <div className="rounded-md border border-amber-300 bg-amber-50 p-3">
                         <label className="flex items-start text-sm font-medium text-gray-800 cursor-pointer">
-                            <input type="checkbox" name="age_restricted" checked={formData.age_restricted} onChange={handleChange} className="form-checkbox h-4 w-4 mt-0.5 text-amber-600 rounded"/>
+                            <input type="checkbox" name="age_restricted" checked={formData.age_restricted} onChange={handleChange} className="h-4 w-4 mt-0.5 rounded accent-amber-600"/>
                             <span className="ml-2">
                                 Venda proibida para menores de 18 anos
                                 <span className="block font-normal text-xs text-gray-600 mt-1">
