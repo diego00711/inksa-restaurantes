@@ -251,6 +251,15 @@ export function PortalLayout() {
 
       {/* Sidebar */}
       <aside className={`fixed sm:static inset-y-0 left-0 z-30 w-64 bg-gray-900 text-white flex flex-col p-4 shadow-lg transform transition-transform duration-200 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} sm:translate-x-0 max-h-screen`} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+        {/* Marca do produto no topo da barra. Ela morava só no cabeçalho
+            laranja, que agora é sm:hidden — sem isto o painel ficaria sem
+            nenhuma marca Inksa no desktop. Ordem proposital: produto em cima,
+            conta do parceiro embaixo. */}
+        <div className="hidden sm:flex items-center justify-between px-2 pb-3 mb-3 border-b border-white/10">
+          <img src="/inksa-marca-branca.png" alt="Inksa" className="h-6 w-auto" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">Parceiro</span>
+        </div>
+
         <div className="flex items-center gap-3 mb-6 p-2 border-b border-white/10 pb-4">
           <Link to="/pedidos" className="flex items-center gap-3 w-full" onClick={closeSidebar}>
             {loading ? (
@@ -298,7 +307,7 @@ export function PortalLayout() {
 
         {/* Nav rolável e AGRUPADA: em telas baixas os itens do fim continuam
             acessíveis, e o parceiro acha pelo grupo em vez de ler os 14. */}
-        <nav className="flex-1 overflow-y-auto min-h-0 pr-1">
+        <nav className="flex-1 overflow-y-auto min-h-0 pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 hover:[&::-webkit-scrollbar-thumb]:bg-white/25">
           {GRUPOS.map((grupo) => {
             const itens = navItems.filter((i) => i.grupo === grupo);
             if (itens.length === 0) return null;
@@ -363,8 +372,16 @@ export function PortalLayout() {
 
       {/* Conteúdo principal */}
       <div className="flex-1 flex flex-col min-w-0">
+        {/* sm:hidden — no DESKTOP esta faixa não carregava nada de novo:
+            hambúrguer e crachá de status já eram sm:hidden, o título da página
+            se repetia no H1 logo abaixo e o "Bem-vindo, <loja>!" se repetia no
+            topo da barra lateral. Sobrava uma tarja laranja saturada
+            atravessando a tela com informação duplicada. A marca Inksa, única
+            coisa exclusiva dela, subiu pro topo da barra lateral. No CELULAR a
+            faixa continua inteira: lá ela é a única forma de abrir o menu e de
+            ver o status da loja. */}
         <header
-          className="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-4 shadow-md flex items-center justify-between gap-3 z-10"
+          className="sm:hidden bg-gradient-to-r from-orange-500 to-orange-600 text-white p-4 shadow-md flex items-center justify-between gap-3 z-10"
           style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}
         >
           {/* Botão hambúrguer — visível apenas em mobile */}

@@ -100,7 +100,7 @@ function ClubHeroCard({ status, points }) {
     <div className={`rounded-2xl bg-gradient-to-br ${grad} p-5 sm:p-6 text-white shadow-xl mb-6`}>
       <div className="flex items-start justify-between mb-1">
         <div>
-          <p className="text-white/70 text-xs uppercase tracking-widest mb-1">Seu nível no Clube</p>
+          <p className="text-white/80 text-xs uppercase tracking-widest mb-1">Seu nível no Clube</p>
           <h2 className="text-3xl font-black flex items-center gap-2"><span>{cur?.emoji}</span> {label}</h2>
         </div>
         <div className="bg-white/20 rounded-full p-3"><Crown className="w-8 h-8 text-white" /></div>
@@ -120,17 +120,35 @@ function ClubHeroCard({ status, points }) {
       <div className="mb-4" />
       {next ? (
         <>
-          <div className="bg-black/20 rounded-full h-2.5 overflow-hidden">
+          {/* Trilha em bg-white/25, NÃO bg-black/20. O card é um gradiente
+              laranja; uma trilha escura com 0% de preenchimento virava um
+              RISCO quase preto no meio do card — parecia defeito, não barra
+              vazia. Clara, ela lê como barra vazia mesmo zerada, que é o
+              estado de QUASE TODO parceiro no começo do mês. */}
+          <div className="bg-white/25 rounded-full h-2.5 overflow-hidden">
             <div className="bg-white h-2.5 rounded-full transition-all duration-700 ease-out" style={{ width: `${pctBar}%` }} />
           </div>
-          <p className="text-white/80 text-xs mt-2">
-            Faltam <span className="font-bold text-white">{medida(toNext, unit)}</span> para {next.label || next.name} {next.emoji}
-          </p>
+          {/* UMA frase só embaixo da barra. Antes saíam DUAS, dizendo a mesma
+              coisa com palavras diferentes, uma debaixo da outra:
+                "Faltam R$ 2.500 para Prata 🥈"            (esta linha, local)
+                "Faltam R$ 2.500,00 em vendas para você ser Prata!" (status.motivation, do servidor)
+              Visto no ar em 04/12/2026 na conta da Gelaê. O texto do servidor
+              é o melhor escrito dos dois, então ele manda quando existe; a
+              linha local fica de reserva pra quando ele vier vazio. */}
+          {status?.motivation ? (
+            <p className="text-white/90 text-sm font-semibold mt-2">{status.motivation}</p>
+          ) : (
+            <p className="text-white/80 text-xs mt-2">
+              Faltam <span className="font-bold text-white">{medida(toNext, unit)}</span> para {next.label || next.name} {next.emoji}
+            </p>
+          )}
         </>
       ) : (
-        <p className="text-white/90 text-sm font-semibold">Nível máximo do Clube atingido! 🎉</p>
+        <>
+          <p className="text-white/90 text-sm font-semibold">Nível máximo do Clube atingido! 🎉</p>
+          {status?.motivation && <p className="text-white/90 text-sm font-semibold mt-2">{status.motivation}</p>}
+        </>
       )}
-      {status?.motivation && <p className="text-white/90 text-sm font-semibold mt-2">{status.motivation}</p>}
       <div className="mt-4 pt-4 border-t border-white/25 flex items-center gap-2">
         <Star className="w-5 h-5 fill-white text-white shrink-0" />
         <span className="text-lg font-black tabular-nums">{totalPoints.toLocaleString('pt-BR')}</span>
