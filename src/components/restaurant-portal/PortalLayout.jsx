@@ -54,6 +54,47 @@ function getMissingFields(profile) {
   return missing;
 }
 
+// ─── POR QUE O MENU TEM GRUPOS ────────────────────────────────────────────
+// Eram 14 itens numa lista corrida. Lista corrida obriga a LER tudo pra achar
+// um — e o parceiro abre o painel com uma intenção só: despachar pedido, mexer
+// no cardápio, conferir dinheiro, pedir ajuda ou configurar. Os grupos
+// respondem a isso. A ORDEM é a da frequência de uso no dia a dia da loja, não
+// a alfabética: Pedidos primeiro porque é a tela que ele abre todo dia.
+// Mesmo padrão do painel admin (src/pages/AdminLayout.jsx).
+const GRUPOS = ['Dia a dia', 'Dinheiro', 'Crescimento', 'Configuração', 'Ajuda'];
+
+// Um item do menu.
+//
+// ⚠️ Fica AQUI FORA, em escopo de módulo, de propósito. Componente declarado
+// dentro do PortalLayout é um TIPO NOVO a cada render: o React não reconhece o
+// anterior, desmonta os 14 itens e monta 14 de novo — a cada volta do polling
+// de perfil e a cada toque no botão de abrir/fechar a loja.
+function ItemDoMenu({ item, ativo, onNavigate }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      to={item.path}
+      onClick={onNavigate}
+      aria-current={ativo ? 'page' : undefined}
+      className={`group relative flex items-center gap-3 rounded-lg pl-4 pr-3 py-2 min-h-[44px] text-sm transition-colors ${
+        ativo
+          ? 'bg-orange-500/15 text-white font-semibold'
+          : 'text-gray-300 hover:bg-white/5 hover:text-white'
+      }`}
+    >
+      {/* Marcador do item ativo, na cor da marca. Barra na borda esquerda em
+          vez de fundo inteiro: marca a posição sem apagar o ícone. */}
+      <span
+        className={`absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-orange-500 transition-opacity ${
+          ativo ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      <Icon className={`h-[18px] w-[18px] shrink-0 ${ativo ? 'text-orange-400' : 'text-gray-400 group-hover:text-gray-200'}`} />
+      <span className="truncate">{item.name}</span>
+    </Link>
+  );
+}
+
 export function PortalLayout() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -115,27 +156,43 @@ export function PortalLayout() {
   }, []);
 
   const navItems = [
-    { name: 'Pedidos', icon: ListOrdered, path: '/pedidos' },
-    { name: 'Cardápio', icon: Utensils, path: '/cardapio' },
-    { name: 'Analytics', icon: BarChart2, path: '/analytics' },
-    { name: 'Avaliações', icon: Star, path: '/avaliacoes' },
-    { name: 'Clube Inksa', icon: Trophy, path: '/clube' },
+    { name: 'Pedidos', icon: ListOrdered, path: '/pedidos', grupo: 'Dia a dia' },
+    { name: 'Cardápio', icon: Utensils, path: '/cardapio', grupo: 'Dia a dia' },
+    { name: 'Analytics', icon: BarChart2, path: '/analytics', grupo: 'Crescimento' },
+    { name: 'Avaliações', icon: Star, path: '/avaliacoes', grupo: 'Crescimento' },
+    { name: 'Clube Inksa', icon: Trophy, path: '/clube', grupo: 'Crescimento' },
     // Só entra no menu quando há campanha valendo — quem decide é o servidor.
     // Item apontando pra promoção encerrada é pior que não ter item.
-    ...(rifaLigada ? [{ name: 'Meus números', icon: Gift, path: '/numeros' }] : []),
-    { name: 'Cupons', icon: Ticket, path: '/cupons' },
-    { name: 'Financeiro', icon: DollarSign, path: '/financeiro' },
-    { name: 'Integração', icon: Plug, path: '/integracao' },
-    { name: 'Suporte', icon: LifeBuoy, path: '/suporte' },
+    ...(rifaLigada ? [{ name: 'Meus números', icon: Gift, path: '/numeros', grupo: 'Crescimento' }] : []),
+    { name: 'Cupons', icon: Ticket, path: '/cupons', grupo: 'Crescimento' },
+    { name: 'Financeiro', icon: DollarSign, path: '/financeiro', grupo: 'Dinheiro' },
+    { name: 'Integração', icon: Plug, path: '/integracao', grupo: 'Configuração' },
+    { name: 'Suporte', icon: LifeBuoy, path: '/suporte', grupo: 'Ajuda' },
     // Porta separada da do suporte de proposito: quem tem uma ideia nao se
     // ve "abrindo um chamado". Mesmo destino, convite diferente.
-    { name: 'Sugestões', icon: Lightbulb, path: '/suporte?sugestao=1' },
+    { name: 'Sugestões', icon: Lightbulb, path: '/suporte?sugestao=1', grupo: 'Ajuda' },
     // Antes de Configurações de propósito: é conteúdo que o parceiro precisa
     // ANTES de cadastrar o primeiro item, não depois de errar o preço.
-    { name: 'Meu Preço', icon: Calculator, path: '/precificacao' },
-    { name: 'Configurações', icon: Settings, path: '/configuracoes' },
-    { name: 'Categorias', icon: Tag, path: '/categorias' },
+    { name: 'Meu Preço', icon: Calculator, path: '/precificacao', grupo: 'Dinheiro' },
+    { name: 'Configurações', icon: Settings, path: '/configuracoes', grupo: 'Configuração' },
+    { name: 'Categorias', icon: Tag, path: '/categorias', grupo: 'Dia a dia' },
   ];
+
+  // Qual item está aceso.
+  //
+  // O `location.pathname.startsWith(item.path)` que estava aqui tinha dois
+  // defeitos: "Sugestões" (/suporte?sugestao=1) NUNCA acendia, porque query
+  // string não entra no pathname; e, se acendesse, acenderia junto com
+  // "Suporte", que começa com o mesmo caminho. Dois itens do menu acesos ao
+  // mesmo tempo é pior que nenhum — o parceiro deixa de confiar no marcador.
+  const ehAtivo = (path) => {
+    const [base, query] = path.split('?');
+    if (!location.pathname.startsWith(base)) return false;
+    // Só precisa desempatar quando DOIS itens dividem o mesmo caminho.
+    const temIrmaoComQuery = navItems.some((i) => i.path.startsWith(base + '?'));
+    if (!temIrmaoComQuery) return true;
+    return query ? location.search.includes(query) : !location.search;
+  };
 
   // ✅ HANDLELOGOUT CORRIGIDO - AGORA É ASSÍNCRONO E CHAMA O BACKEND!
   const handleLogout = async () => {
@@ -194,7 +251,7 @@ export function PortalLayout() {
 
       {/* Sidebar */}
       <aside className={`fixed sm:static inset-y-0 left-0 z-30 w-64 bg-gray-900 text-white flex flex-col p-4 shadow-lg transform transition-transform duration-200 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} sm:translate-x-0 max-h-screen`} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
-        <div className="flex items-center gap-3 mb-8 p-2 border-b border-gray-700 pb-4">
+        <div className="flex items-center gap-3 mb-6 p-2 border-b border-white/10 pb-4">
           <Link to="/pedidos" className="flex items-center gap-3 w-full" onClick={closeSidebar}>
             {loading ? (
               <div className="h-10 w-10 bg-gray-700 rounded-full animate-pulse"></div>
@@ -239,28 +296,67 @@ export function PortalLayout() {
             )}
         </div>
 
-        {/* Nav rolável: em telas baixas os itens do fim (Categorias etc.) continuam acessíveis */}
-        <nav className="flex-1 space-y-2 overflow-y-auto min-h-0 pr-1">
-          {navItems.map((item) => (
-            <Link
-              to={item.path}
-              key={item.name}
-              onClick={closeSidebar}
-              className={`flex items-center py-2.5 px-4 rounded-lg transition-colors text-gray-300 hover:bg-gray-700 hover:text-white min-h-[44px] ${location.pathname.startsWith(item.path) ? 'bg-primary text-white' : ''}`}
-            >
-              <item.icon className="mr-3 h-5 w-5 shrink-0" />
-              <span className="font-medium">{item.name}</span>
-            </Link>
-          ))}
+        {/* Nav rolável e AGRUPADA: em telas baixas os itens do fim continuam
+            acessíveis, e o parceiro acha pelo grupo em vez de ler os 14. */}
+        <nav className="flex-1 overflow-y-auto min-h-0 pr-1">
+          {GRUPOS.map((grupo) => {
+            const itens = navItems.filter((i) => i.grupo === grupo);
+            if (itens.length === 0) return null;
+            return (
+              <div key={grupo} className="mb-4 last:mb-0">
+                <p className="px-4 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+                  {grupo}
+                </p>
+                <div className="space-y-0.5">
+                  {itens.map((item) => (
+                    <ItemDoMenu
+                      key={item.name}
+                      item={item}
+                      ativo={ehAtivo(item.path)}
+                      onNavigate={closeSidebar}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Rede de seguranca: item novo que entre em navItems sem `grupo`
+              (ou com um grupo fora da lista GRUPOS) apareceria em lugar
+              NENHUM — some do menu sem erro, sem aviso, sem quebrar o build.
+              E a tela continua existindo na rota, so que inalcancavel. Aqui
+              ele cai visivelmente em "Outros", que e feio de proposito: da pra
+              ver que faltou classificar. */}
+          {(() => {
+            const orfaos = navItems.filter((i) => !GRUPOS.includes(i.grupo));
+            if (orfaos.length === 0) return null;
+            return (
+              <div className="mb-4 last:mb-0">
+                <p className="px-4 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-500">
+                  Outros
+                </p>
+                <div className="space-y-0.5">
+                  {orfaos.map((item) => (
+                    <ItemDoMenu
+                      key={item.name}
+                      item={item}
+                      ativo={ehAtivo(item.path)}
+                      onNavigate={closeSidebar}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </nav>
 
-        <div className="mt-auto pt-4 border-t border-gray-700">
+        <div className="mt-auto pt-4 border-t border-white/10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center py-2.5 px-4 rounded-lg text-gray-300 hover:bg-red-600 hover:text-white transition-colors min-h-[44px]"
+            className="w-full flex items-center gap-3 pl-4 pr-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-red-600 hover:text-white transition-colors min-h-[44px]"
           >
-            <LogOut className="mr-3 h-5 w-5 shrink-0" />
-            <span className="font-medium">Sair</span>
+            <LogOut className="h-[18px] w-[18px] shrink-0" />
+            <span>Sair</span>
           </button>
         </div>
       </aside>
