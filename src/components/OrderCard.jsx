@@ -1,7 +1,8 @@
 // src/components/OrderCard.jsx  ✅ PATCH
 
 import React, { useState } from 'react';
-import { Package, CheckCircle, Printer, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Package, CheckCircle, Printer, ShieldCheck, ShieldAlert, Hand } from 'lucide-react';
+import { orderService } from '../services/orderService';
 import { parseItensDoPedido } from '../utils/orderItems';
 import { numeroPedido } from '../utils/pedidoNumero';
 import { brl } from '../utils/dinheiro';
@@ -41,6 +42,12 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
   // disparam a mesma ação 2x e o backend devolve erro (status já mudou),
   // confundindo o dono. Enquanto uma ação está em voo, todos os botões travam.
   const [busy, setBusy] = useState(false);
+  // 'enviando' | 'ok' | 'erro'. Local, e não um callback vindo da página como
+  // os outros botões deste card, de propósito: este sinal não muda nada na
+  // lista de pedidos, então não há o que a página precise recarregar. Puxar
+  // uma prop por OrdersPage -> colProps -> Col só pra isso seria mais código
+  // em mais lugares pra quebrar, sem nada em troca.
+  const [parado, setParado] = useState(null);
   const run = async (fn, ...args) => {
     if (busy || !fn) return;
     setBusy(true);
@@ -259,6 +266,43 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
             cinco, e o bloco empurrava os botões pra fora da coluna do quadro.
             Uma linha só, com o número ainda grande o suficiente pra ler à
             distância de um balcão. Uso real ganha da suposição. */}
+        {/* "ESTÁ PARADO": o canal que faltava pra loja.
+            Só enquanto ela ESPERA alguém da Inksa vir buscar. Na entrega
+            própria quem busca é ela mesma; na retirada no local é o cliente —
+            nos dois casos não há o que sinalizar, e um botão que não resolve
+            nada é pior que botão nenhum. */}
+        {!isOwnDelivery && !ehRetirada
+          && ['Pronto', 'ready', 'Aguardando Retirada', 'accepted_by_delivery'].includes(order.status)
+          && (
+          <div onClick={(e) => e.stopPropagation()}>
+            {parado === 'ok' ? (
+              <p className="flex items-center gap-1.5 rounded-lg bg-green-50 px-3 py-2 text-xs font-medium text-green-800 border border-green-200">
+                <CheckCircle size={13} className="shrink-0" />
+                Avisamos a Inksa. Já estão olhando este pedido.
+              </p>
+            ) : (
+              <button
+                onClick={async () => {
+                  setParado('enviando');
+                  try {
+                    await orderService.sinalizarParado(order.id);
+                    setParado('ok');
+                  } catch {
+                    setParado('erro');
+                  }
+                }}
+                disabled={parado === 'enviando'}
+                className="w-full min-h-[44px] px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60"
+              >
+                <Hand size={13} />
+                {parado === 'enviando' ? 'Avisando...'
+                  : parado === 'erro' ? 'Não deu, toque pra tentar de novo'
+                  : 'Este pedido está parado, avisar a Inksa'}
+              </button>
+            )}
+          </div>
+        )}
+
         {showPickupButton && order.pickup_code && (
           <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-purple-300 bg-purple-50 px-3 py-1.5">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-purple-700 leading-tight">

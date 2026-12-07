@@ -104,6 +104,18 @@ export const orderService = {
     return response.data;
   },
 
+  // A LOJA AVISA QUE O PEDIDO DELA ESTÁ PARADO ESPERANDO ALGUÉM BUSCAR.
+  //
+  // 07/12/2026, pedido #1037: o app do entregador que já tinha aceitado saiu
+  // do ar. A dona da Me Mimei percebeu em 8 MINUTOS, escreveu no WhatsApp e
+  // ligou duas vezes — e não tinha onde clicar. O pedido ficou 1h44 parado.
+  // Quem está com a comida na mão vendo ela esfriar vê antes de qualquer
+  // relógio do painel; faltava o fio entre ela e quem resolve.
+  async sinalizarParado(orderId) {
+    const response = await api.post(`/api/orders/${orderId}/parado`);
+    return response.data;
+  },
+
   // Restaurante confirma que recebeu a devolução, validando o código do entregador.
   async confirmIncidentReturn(orderId, returnCode) {
     const response = await api.post(`/api/orders/${orderId}/incident/confirm-return`, { return_code: returnCode });
