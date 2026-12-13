@@ -140,9 +140,36 @@ export function PortalLayout() {
     },
   });
 
+  // FOLGA SEM SINAL — quanto tempo o painel pode ficar calado antes do backend
+  // fechar a loja. O número vem do servidor (`store_stale_minutes` em
+  // /api/public/app-config, que espelha MINUTOS_SEM_SINAL_PARA_FECHAR no
+  // scheduler) justamente pra não existir um segundo número escrito aqui que
+  // envelhece calado e passa a mentir pro parceiro.
+  const [folgaMin, setFolgaMin] = useState(150);
+  useEffect(() => {
+    let vivo = true;
+    fetch(`${RESTAURANT_API_URL}/api/public/app-config`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const m = Number(d?.store_stale_minutes);
+        if (vivo && Number.isFinite(m) && m > 0) setFolgaMin(m);
+      })
+      .catch(() => { /* fica o padrão; o aviso é informativo, não bloqueia nada */ });
+    return () => { vivo = false; };
+  }, []);
+
+  // 150 -> "2h30", 120 -> "2h", 45 -> "45 minutos".
+  const textoFolga = (() => {
+    const h = Math.floor(folgaMin / 60);
+    const m = folgaMin % 60;
+    if (h === 0) return `${m} minutos`;
+    if (m === 0) return `${h}h`;
+    return `${h}h${String(m).padStart(2, '0')}`;
+  })();
+
   // Heartbeat: sinal de vida a cada 4 min enquanto o painel estiver aberto.
-  // Sem heartbeat por 45 min (token expirado, app fechado), o backend fecha o
-  // restaurante automaticamente para o cliente nao pedir em restaurante ausente.
+  // Sem sinal pela folga acima (token expirado, app fechado, tela do tablet
+  // apagada), o backend fecha a loja pro cliente nao pedir em loja ausente.
   useEffect(() => {
     const ping = () => {
       apiFetch(`${RESTAURANT_API_URL}/api/restaurant/heartbeat`, {
@@ -231,6 +258,16 @@ export function PortalLayout() {
         updateProfileInContext(updatedProfileResponse.data);
       }
       addToast('success', `Restaurante agora está ${newIsOpenStatus ? 'Aberto' : 'Fechado'}!`);
+      // ⚠️ O parceiro precisa SABER que abrir não basta: o painel tem que ficar
+      // de pé. Quem fecha a loja sozinha é o backend, quando o painel para de
+      // dar sinal — e isso acontecia sem ninguém entender por quê, porque com a
+      // tela do tablet apagada o navegador estrangula o timer do heartbeat.
+      if (newIsOpenStatus) {
+        addToast(
+          'info',
+          `Deixe este painel aberto. Se ele ficar ${textoFolga} sem dar sinal, a loja fecha sozinha.`,
+        );
+      }
     } catch (error) {
       console.error("Erro ao alternar status 'is_open':", error);
       addToast('error', mensagemDeErro(error, "Falha ao atualizar status do restaurante."));
@@ -304,6 +341,14 @@ export function PortalLayout() {
                 </label>
             )}
         </div>
+
+        {/* Lembrete quieto, só enquanto a loja está aberta: o toast de abrir
+            desaparece, e quem só recarregou o painel nunca o viu. */}
+        {!loading && profile?.is_open && (
+          <p className="-mt-3 mb-4 px-4 text-[11px] leading-snug text-gray-400">
+            Deixe o painel aberto — {textoFolga} sem sinal e a loja fecha sozinha.
+          </p>
+        )}
 
         {/* Nav rolável e AGRUPADA: em telas baixas os itens do fim continuam
             acessíveis, e o parceiro acha pelo grupo em vez de ler os 14. */}
