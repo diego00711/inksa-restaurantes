@@ -8,6 +8,7 @@ import { printOrder, ehAplicativo, ENDERECO_WEB, abrirNoNavegador } from '../uti
 import { detalharOpcoes, precoBase } from '../utils/orderItems';
 import { numeroPedido } from '../utils/pedidoNumero';
 import { brl } from '../utils/dinheiro';
+import { OrderFinanceDetails } from './OrderFinanceDetails';
 
 // O checkout do cliente grava a taxa de entrega como um ITEM do pedido, além de
 // ter a linha "Taxa de Entrega" própria (delivery_fee) — mostrar os dois é
@@ -234,6 +235,11 @@ export function OrderDetailsModal({ order, onClose, restaurantName = '' }) {
                 Total do Pedido: {brl(fullOrderDetails.total_amount)}
               </p>
             </div>
+
+            {/* EXTRATO: quando, quem entregou, o rateio, o repasse (data,
+                chave e comprovante) e a ocorrência. Fica DEPOIS do total
+                porque a parte de cima é comanda — o cozinheiro usa aquilo. */}
+            <OrderFinanceDetails order={fullOrderDetails} />
 
             {/* Ações: imprimir comanda (térmica 80mm) + fechar */}
             <div className="pt-4 flex flex-col sm:flex-row gap-3">

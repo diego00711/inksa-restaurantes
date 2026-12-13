@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { DollarSign, Calendar, TrendingUp, AlertTriangle, Pencil } from 'lucide-react';
+import { DollarSign, Calendar, TrendingUp, AlertTriangle, Pencil, Receipt, ChevronRight } from 'lucide-react';
+import { OrderDetailsModal } from '../components/OrderDetailsModal';
+import { numeroPedido } from '../utils/pedidoNumero';
 import { RESTAURANT_API_URL, AUTH_TOKEN_KEY } from '../services/api';
 import { useProfile } from '../context/ProfileContext';
 import { brl } from '../utils/dinheiro';
@@ -10,6 +12,9 @@ export default function FinancePage() {
 
   const [summary, setSummary] = useState({ balance: null, nextPayout: null, monthTotal: null, pendingCount: 0, commissionDebt: 0 });
   const [payouts, setPayouts] = useState([]);
+  // Pedido a pedido: de onde o "A Receber" saiu. Vem do MESMO endpoint.
+  const [pedidos, setPedidos] = useState([]);
+  const [pedidoAberto, setPedidoAberto] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
@@ -31,6 +36,7 @@ export default function FinancePage() {
             commissionDebt: Number(data.commission_debt) || 0,
           });
           setPayouts(Array.isArray(data.payouts) ? data.payouts : []);
+          setPedidos(Array.isArray(data.pedidos) ? data.pedidos : []);
         }
       } catch {
         // API indisponível — mantém placeholders
@@ -151,6 +157,80 @@ export default function FinancePage() {
           </Link>
         </div>
       </div>
+
+      {/* PEDIDO A PEDIDO — a resposta pra "de onde veio esse valor?".
+          Clicar abre o MESMO modal da tela de Pedidos, que mostra o extrato
+          completo: quem entregou, o rateio, a data do PIX, a chave, o
+          comprovante e a ocorrência, se houve. */}
+      <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
+        <h2 className="text-lg font-bold text-gray-800 mb-1 flex items-center gap-2">
+          <Receipt className="h-5 w-5 text-indigo-600" /> Seus pedidos, um por um
+        </h2>
+        <p className="text-xs text-gray-500 mb-4">
+          Toque em qualquer pedido para ver o extrato completo dele.
+        </p>
+        {pedidos.length > 0 ? (
+          <ul className="divide-y divide-gray-100">
+            {pedidos.map((p) => {
+              const pago = p.payout_status === 'paid';
+              const noRepasse = Boolean(p.payout_status);
+              return (
+                <li key={p.id}>
+                  <button
+                    onClick={() => setPedidoAberto(p)}
+                    className="w-full flex items-center justify-between gap-3 py-3 text-left hover:bg-gray-50 rounded px-2 -mx-2 transition-colors min-h-[44px]"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-gray-800 truncate">
+                        {numeroPedido(p)}
+                        <span className="ml-2 text-xs font-normal text-gray-500">
+                          {p.created_at
+                            ? new Date(p.created_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+                            : ''}
+                        </span>
+                      </p>
+                      <p className="text-xs mt-0.5">
+                        {pago ? (
+                          <span className="text-green-700">
+                            Repassado{p.payout_paid_at
+                              ? ' em ' + new Date(p.payout_paid_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+                              : ''}
+                          </span>
+                        ) : noRepasse ? (
+                          <span className="text-amber-700">Repasse a caminho</span>
+                        ) : (
+                          <span className="text-gray-500">Ainda não entrou em repasse</span>
+                        )}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="text-right">
+                        <p className="font-semibold text-gray-900 tabular-nums">{brl(p.liquido)}</p>
+                        <p className="text-[11px] text-gray-400 tabular-nums">
+                          pedido {brl(p.total_amount)}
+                        </p>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-gray-400" />
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="py-8 text-center text-gray-400 text-sm">
+            {loadingData ? 'Carregando...' : 'Nenhum pedido entregue ainda.'}
+          </p>
+        )}
+      </div>
+
+      {pedidoAberto && (
+        <OrderDetailsModal
+          order={pedidoAberto}
+          onClose={() => setPedidoAberto(null)}
+          restaurantName={profile?.restaurant_name || ''}
+        />
+      )}
 
       {/* Payout History Table */}
       <div className="bg-white rounded-lg shadow-md p-6 mb-6 sm:mb-8">
