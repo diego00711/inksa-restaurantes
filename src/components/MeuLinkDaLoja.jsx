@@ -13,8 +13,18 @@
 // pedido — linktree, wa.link, WhatsApp. O parceiro tem audiência e a Inksa
 // não: o Samuca tem 2.491 seguidores, o Espetinhos 5.180, e a Inksa 995.
 // Cada link colado é um funil da audiência DELE para dentro da plataforma.
-import { useState } from 'react';
-import { Copy, Check, Instagram, ChevronDown } from 'lucide-react';
+//
+// ⚠️ 14/12/2026 — O LINK PASSOU A CARREGAR `?de=<apelido>`.
+// Até aqui o link da bio não media nada: o canal que mais traz gente era o
+// único sem contagem. Agora ele é UM link só que faz as duas coisas (abre a
+// loja e carimba a origem), de propósito — com dois links o parceiro teria
+// que escolher entre medir e mostrar o próprio cardápio, e escolheria o
+// cardápio, com razão. O app do cliente lê o `?de=` no carregamento, em
+// qualquer rota, e limpa a barra de endereço em seguida.
+import { useEffect, useState } from 'react';
+import { Copy, Check, Instagram, ChevronDown, Users, Gift } from 'lucide-react';
+import { RESTAURANT_API_URL, createAuthHeaders } from '../services/api';
+import { apiFetch } from '../services/apiClient';
 
 const BASE = 'https://clientes.inksadelivery.com.br';
 
@@ -23,12 +33,31 @@ export default function MeuLinkDaLoja({ slug, nomeDaLoja }) {
   // Fechado por padrão: quem já sabe usar não precisa rolar por cima do
   // passo a passo toda vez que abre Configurações.
   const [comoUsar, setComoUsar] = useState(false);
+  // O placar do convite. `null` enquanto carrega e TAMBÉM quando a chamada
+  // falha: o bloco do link tem que aparecer de qualquer jeito. Medição que
+  // derruba a ferramenta que ela mede não serve pra nada.
+  const [convite, setConvite] = useState(null);
+
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        const r = await apiFetch(`${RESTAURANT_API_URL}/api/campanha/parceiro/meu`,
+                                 { headers: createAuthHeaders() });
+        const d = await r.json();
+        if (vivo && r.ok && d?.data?.disponivel) setConvite(d.data);
+      } catch { /* sem placar; o link continua valendo */ }
+    })();
+    return () => { vivo = false; };
+  }, []);
 
   // Sem apelido não há link — e mostrar um link quebrado é pior que não
   // mostrar nada. Acontece só em loja recém-criada, até o perfil salvar.
   if (!slug) return null;
 
-  const link = `${BASE}/${slug}`;
+  // O link de divulgação carrega a origem. O caminho continua sendo o do
+  // apelido, então quem clica cai no cardápio da loja como sempre caiu.
+  const link = `${BASE}/${slug}?de=${slug}`;
   const textoBio =
     `📲 Peça pelo app: ${link.replace('https://', '')}`;
 
@@ -64,6 +93,7 @@ export default function MeuLinkDaLoja({ slug, nomeDaLoja }) {
             <span className="font-mono text-xs sm:text-sm break-all flex-1 min-w-0 leading-snug">
               <span className="text-gray-500">{BASE.replace('https://', '')}/</span>
               <span className="text-gray-900 font-semibold">{slug}</span>
+              <span className="text-gray-500">?de={slug}</span>
             </span>
             <button
               type="button"
@@ -149,6 +179,57 @@ export default function MeuLinkDaLoja({ slug, nomeDaLoja }) {
               : 'Este link é só da sua loja. '}
             Ele continua funcionando mesmo para quem ainda não tem conta no app.
           </p>
+
+          {/* ───────────── O QUE O LINK JÁ RENDEU ─────────────
+              Só aparece quando o servidor respondeu. O número vem primeiro e
+              a recompensa depois, de propósito: "2 clientes" é um fato que ele
+              confere; "ganhe 3 meses" sozinho é promessa de vendedor. */}
+          {convite && (
+            <div className="mt-4 pt-4 border-t border-orange-200">
+              <div className="flex items-start gap-2">
+                <Users className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-gray-900">
+                    <strong>
+                      {convite.clientes_novos === 0
+                        ? 'Nenhum cliente novo ainda'
+                        : convite.clientes_novos === 1
+                          ? '1 cliente novo'
+                          : `${convite.clientes_novos} clientes novos`}
+                    </strong>
+                    {' '}chegaram por este link e já fizeram pedido.
+                  </p>
+
+                  <p className="mt-2 text-sm text-gray-700 flex items-start gap-1.5">
+                    <Gift className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      A cada <strong>{convite.por_premio} clientes novos</strong>, você ganha{' '}
+                      <strong>{convite.meses_premio} meses a mais</strong> pagando 7,5% de
+                      comissão em vez de 15%.
+                      {convite.faltam <= convite.por_premio && (
+                        <> Faltam <strong>{convite.faltam}</strong> para o próximo.</>
+                      )}
+                    </span>
+                  </p>
+
+                  {convite.meses_garantidos > 0 && (
+                    <p className="mt-2 text-sm font-semibold text-green-700">
+                      Você já garantiu {convite.meses_garantidos} meses. Fale com a
+                      gente para somarmos ao seu prazo.
+                    </p>
+                  )}
+
+                  {/* Honestidade sobre o que conta. Sem isto, o parceiro manda
+                      10 amigos CADASTRAREM e cobra o prêmio — e a frustração
+                      custa mais caro que o prêmio valeria. */}
+                  <p className="mt-2 text-xs text-gray-500">
+                    Conta quem se cadastrou por este link e recebeu pelo menos um
+                    pedido. Cadastro sem pedido não entra.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
