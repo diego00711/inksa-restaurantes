@@ -217,18 +217,18 @@ export function FaixaDaCategoria() {
 
               O numero vem antes da recompensa. "2 clientes" e um fato que o
               parceiro confere no proprio movimento; "ganhe 3 meses" sozinho e
-              promessa de vendedor, e ele ja ouviu muitas. */}
+              promessa de vendedor, e ele ja ouviu muitas.
+
+              🔴 NUNCA ESCREVER "mais N meses NESTA CONDICAO".
+              O premio e sempre mais tempo de PARCEIRO FUNDADOR. Lido por um
+              Embaixador — que nao repassa NADA — "nesta condicao" prometia 3
+              meses de comissao zero, muito mais caro do que o combinado. A
+              taxa vem do servidor (`taxa_fundador_pct`), da mesma fonte que
+              cobra, pra tela e fatura nunca divergirem. */}
           {convite && (
             <p className={`text-xs mt-2 pt-2 border-t ${v.nota} border-black/10`}>
               <span aria-hidden="true">🔗</span>{' '}
-              {convite.clientes_novos === 0 ? (
-                <>
-                  Ninguém chegou pelo seu link ainda. A cada{' '}
-                  <strong>{convite.por_premio} clientes novos</strong> que ele trouxer,
-                  você ganha <strong>{convite.meses_premio} meses a mais</strong> nesta
-                  condição.
-                </>
-              ) : (
+              {convite.clientes_novos > 0 && (
                 <>
                   <strong>
                     {convite.clientes_novos === 1
@@ -237,11 +237,32 @@ export function FaixaDaCategoria() {
                   </strong>{' '}
                   {convite.clientes_novos === 1 ? 'chegou' : 'chegaram'} pelo seu link.
                   {convite.meses_garantidos > 0 && (
-                    <> Você já garantiu <strong>{convite.meses_garantidos} meses a mais</strong>.</>
-                  )}
-                  {' '}Faltam <strong>{convite.faltam}</strong> para ganhar mais{' '}
-                  {convite.meses_premio} meses.
+                    <> Você já garantiu <strong>{convite.meses_garantidos} meses</strong>.</>
+                  )}{' '}
                 </>
+              )}
+              {convite.clientes_novos === 0 && <>Ninguém chegou pelo seu link ainda. </>}
+
+              {/* A promessa, dita por inteiro: quantos clientes, quantos meses
+                  e EM QUE TAXA. Sem a taxa, cada categoria entende uma coisa. */}
+              {convite.clientes_novos === 0
+                ? <>A cada <strong>{convite.por_premio} clientes novos</strong> que ele trouxer, você ganha </>
+                : <>Faltam <strong>{convite.faltam}</strong> para ganhar </>}
+              <strong>{convite.meses_premio} meses</strong> de Parceiro Fundador
+              {convite.taxa_fundador_pct != null && (
+                <>
+                  , pagando <strong>{pctBR(convite.taxa_fundador_pct)}%</strong>
+                  {convite.taxa_cheia_pct != null && (
+                    <> em vez de {pctBR(convite.taxa_cheia_pct)}%</>
+                  )}
+                </>
+              )}.
+
+              {/* Pro Embaixador a frase acima soaria como piora ("pagar 7,5%?
+                  eu pago zero!"). Ele precisa ler QUANDO isso vale: depois da
+                  cortesia, que e o periodo que o premio estica de verdade. */}
+              {categoria === 'embaixador' && (
+                <> Vale a partir do fim da sua cortesia.</>
               )}
               {' '}
               <Link to="/configuracoes" className="underline font-semibold">
