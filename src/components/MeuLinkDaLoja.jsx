@@ -21,10 +21,8 @@
 // que escolher entre medir e mostrar o próprio cardápio, e escolheria o
 // cardápio, com razão. O app do cliente lê o `?de=` no carregamento, em
 // qualquer rota, e limpa a barra de endereço em seguida.
-import { useEffect, useState } from 'react';
-import { Copy, Check, Instagram, ChevronDown, Users, Gift } from 'lucide-react';
-import { RESTAURANT_API_URL, createAuthHeaders } from '../services/api';
-import { apiFetch } from '../services/apiClient';
+import { useState } from 'react';
+import { Copy, Check, Instagram, ChevronDown } from 'lucide-react';
 
 const BASE = 'https://clientes.inksadelivery.com.br';
 
@@ -33,24 +31,6 @@ export default function MeuLinkDaLoja({ slug, nomeDaLoja }) {
   // Fechado por padrão: quem já sabe usar não precisa rolar por cima do
   // passo a passo toda vez que abre Configurações.
   const [comoUsar, setComoUsar] = useState(false);
-  // O placar do convite. `null` enquanto carrega e TAMBÉM quando a chamada
-  // falha: o bloco do link tem que aparecer de qualquer jeito. Medição que
-  // derruba a ferramenta que ela mede não serve pra nada.
-  const [convite, setConvite] = useState(null);
-
-  useEffect(() => {
-    let vivo = true;
-    (async () => {
-      try {
-        const r = await apiFetch(`${RESTAURANT_API_URL}/api/campanha/parceiro/meu`,
-                                 { headers: createAuthHeaders() });
-        const d = await r.json();
-        if (vivo && r.ok && d?.data?.disponivel) setConvite(d.data);
-      } catch { /* sem placar; o link continua valendo */ }
-    })();
-    return () => { vivo = false; };
-  }, []);
-
   // Sem apelido não há link — e mostrar um link quebrado é pior que não
   // mostrar nada. Acontece só em loja recém-criada, até o perfil salvar.
   if (!slug) return null;
@@ -180,56 +160,15 @@ export default function MeuLinkDaLoja({ slug, nomeDaLoja }) {
             Ele continua funcionando mesmo para quem ainda não tem conta no app.
           </p>
 
-          {/* ───────────── O QUE O LINK JÁ RENDEU ─────────────
-              Só aparece quando o servidor respondeu. O número vem primeiro e
-              a recompensa depois, de propósito: "2 clientes" é um fato que ele
-              confere; "ganhe 3 meses" sozinho é promessa de vendedor. */}
-          {convite && (
-            <div className="mt-4 pt-4 border-t border-orange-200">
-              <div className="flex items-start gap-2">
-                <Users className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-gray-900">
-                    <strong>
-                      {convite.clientes_novos === 0
-                        ? 'Nenhum cliente novo ainda'
-                        : convite.clientes_novos === 1
-                          ? '1 cliente novo'
-                          : `${convite.clientes_novos} clientes novos`}
-                    </strong>
-                    {' '}chegaram por este link e já fizeram pedido.
-                  </p>
+          {/* O `?de=` no fim do link assusta quem não sabe o que é, e um
+              parceiro que não entende um pedaço do próprio link acaba
+              apagando ele. Uma frase resolve. O placar de quantos já vieram
+              fica na faixa do topo, colado no prazo que ele estica. */}
+          <p className="mt-1 text-xs text-gray-500">
+            O <code className="font-mono">?de={slug}</code> no fim é o que nos diz
+            que o cliente veio por você — não apague.
+          </p>
 
-                  <p className="mt-2 text-sm text-gray-700 flex items-start gap-1.5">
-                    <Gift className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                    <span>
-                      A cada <strong>{convite.por_premio} clientes novos</strong>, você ganha{' '}
-                      <strong>{convite.meses_premio} meses a mais</strong> pagando 7,5% de
-                      comissão em vez de 15%.
-                      {convite.faltam <= convite.por_premio && (
-                        <> Faltam <strong>{convite.faltam}</strong> para o próximo.</>
-                      )}
-                    </span>
-                  </p>
-
-                  {convite.meses_garantidos > 0 && (
-                    <p className="mt-2 text-sm font-semibold text-green-700">
-                      Você já garantiu {convite.meses_garantidos} meses. Fale com a
-                      gente para somarmos ao seu prazo.
-                    </p>
-                  )}
-
-                  {/* Honestidade sobre o que conta. Sem isto, o parceiro manda
-                      10 amigos CADASTRAREM e cobra o prêmio — e a frustração
-                      custa mais caro que o prêmio valeria. */}
-                  <p className="mt-2 text-xs text-gray-500">
-                    Conta quem se cadastrou por este link e recebeu pelo menos um
-                    pedido. Cadastro sem pedido não entra.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

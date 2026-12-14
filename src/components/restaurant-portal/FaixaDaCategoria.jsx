@@ -92,6 +92,11 @@ const pctBR = (n) =>
 
 export function FaixaDaCategoria() {
   const [taxa, setTaxa] = useState(null);
+  // O placar do convite mora AQUI, e nao na tela do link, porque o premio e
+  // PRAZO: ler "vale ate 28/02" e "faltam 8 clientes pra mais 3 meses" na
+  // mesma caixa e o que faz as duas frases virarem uma so ideia. Em
+  // Configuracoes o numero ficava longe do prazo que ele estica.
+  const [convite, setConvite] = useState(null);
 
   useEffect(() => {
     let vivo = true;
@@ -108,6 +113,23 @@ export function FaixaDaCategoria() {
         // enfeite informativo, não pode virar um toast de erro no rosto de
         // quem só queria ver os pedidos.
       }
+    })();
+    return () => { vivo = false; };
+  }, []);
+
+  // Separado do efeito da taxa de proposito: a faixa existe pra dizer quanto
+  // o parceiro paga. Se o placar do convite falhar, isso nao pode levar a
+  // informacao principal junto.
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        const r = await fetch(`${RESTAURANT_API_URL}/api/campanha/parceiro/meu`, {
+          headers: createAuthHeaders(),
+        });
+        const j = await r.json();
+        if (vivo && r.ok && j?.data?.disponivel) setConvite(j.data);
+      } catch { /* sem placar; a faixa continua dizendo a taxa */ }
     })();
     return () => { vivo = false; };
   }, []);
@@ -185,6 +207,46 @@ export function FaixaDaCategoria() {
             <p className={`text-xs mt-1 ${v.nota}`}>
               Vendendo mais você sobe de nível no Clube e passa a repassar menos.{' '}
               <Link to="/clube" className="underline font-semibold">Ver como funciona</Link>.
+            </p>
+          )}
+
+          {/* ───────── O CONVITE, COLADO NO PRAZO QUE ELE ESTICA ─────────
+              Linha separada por uma borda, e nao mais um paragrafo solto: a
+              faixa ja carrega categoria, taxa e prazo, e sem o corte visual
+              isto viraria a quarta frase de um bloco que ninguem le ate o fim.
+
+              O numero vem antes da recompensa. "2 clientes" e um fato que o
+              parceiro confere no proprio movimento; "ganhe 3 meses" sozinho e
+              promessa de vendedor, e ele ja ouviu muitas. */}
+          {convite && (
+            <p className={`text-xs mt-2 pt-2 border-t ${v.nota} border-black/10`}>
+              <span aria-hidden="true">🔗</span>{' '}
+              {convite.clientes_novos === 0 ? (
+                <>
+                  Ninguém chegou pelo seu link ainda. A cada{' '}
+                  <strong>{convite.por_premio} clientes novos</strong> que ele trouxer,
+                  você ganha <strong>{convite.meses_premio} meses a mais</strong> nesta
+                  condição.
+                </>
+              ) : (
+                <>
+                  <strong>
+                    {convite.clientes_novos === 1
+                      ? '1 cliente novo'
+                      : `${convite.clientes_novos} clientes novos`}
+                  </strong>{' '}
+                  {convite.clientes_novos === 1 ? 'chegou' : 'chegaram'} pelo seu link.
+                  {convite.meses_garantidos > 0 && (
+                    <> Você já garantiu <strong>{convite.meses_garantidos} meses a mais</strong>.</>
+                  )}
+                  {' '}Faltam <strong>{convite.faltam}</strong> para ganhar mais{' '}
+                  {convite.meses_premio} meses.
+                </>
+              )}
+              {' '}
+              <Link to="/configuracoes" className="underline font-semibold">
+                Pegar meu link
+              </Link>.
             </p>
           )}
         </div>
