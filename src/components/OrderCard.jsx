@@ -49,6 +49,20 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
   // uma prop por OrdersPage -> colProps -> Col só pra isso seria mais código
   // em mais lugares pra quebrar, sem nada em troca.
   const [parado, setParado] = useState(null);
+
+  // PEDIDO EM DINHEIRO: a loja tem que confirmar que conferiu.
+  //
+  // Em 21/12/2026 alguém de fora abriu 9 contas com e-mail descartável e
+  // despejou 8 pedidos no Burguer recanto, todos para o mesmo endereço
+  // inventado e sem telefone de verdade. A loja produziu e mandou o motoboy
+  // antes de descobrir. Nos pedidos em dinheiro NÃO existe pagamento preso
+  // na plataforma para devolver: o prejuízo é a comida e a corrida.
+  //
+  // O aviso explica isso e a marcação segura o botão de aceitar. É atrito de
+  // propósito, no único instante em que ele ainda evita alguma coisa: antes
+  // de a comida entrar na chapa. Depois de aceito, não há mais o que fazer.
+  const ehDinheiro = order.payment_method === 'cash';
+  const [cienteDinheiro, setCienteDinheiro] = useState(false);
   const run = async (fn, ...args) => {
     if (busy || !fn) return;
     setBusy(true);
@@ -266,7 +280,7 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
             // sinaliza que o pagamento é em dinheiro.
             return (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-800 bg-green-100 px-2 py-1 rounded-full w-fit">
-                💵 Dinheiro
+                💵 Dinheiro — recebido na entrega
               </span>
             );
           }
@@ -433,9 +447,34 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
                   aceitar antes. Combine a retirada com ele pelo chat.
                 </p>
               )}
+              {ehDinheiro && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] leading-snug text-amber-900">
+                  <p className="flex items-center gap-1.5 text-xs font-bold">
+                    <ShieldAlert size={14} />
+                    Pedido em dinheiro — confira antes de aceitar
+                  </p>
+                  <p className="mt-1.5">
+                    O cliente paga <strong>na entrega</strong>, direto para quem
+                    leva. A Inksa não recebe nem segura esse valor, então aqui
+                    não existe pagamento preso na plataforma para devolver se o
+                    pedido for falso: conferir o endereço e o contato antes de
+                    produzir é da loja.
+                  </p>
+                  <label className="mt-2.5 flex cursor-pointer items-start gap-2 font-bold">
+                    <input
+                      type="checkbox"
+                      checked={cienteDinheiro}
+                      onChange={(e) => setCienteDinheiro(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600"
+                    />
+                    <span>Conferi o pedido e estou ciente</span>
+                  </label>
+                </div>
+              )}
               <button
                 onClick={() => onAcceptOrder ? run(onAcceptOrder, order.id, estimatedTime) : run(onUpdateStatus, order.id, 'accepted')}
-                disabled={busy}
+                disabled={busy || (ehDinheiro && !cienteDinheiro)}
+                title={ehDinheiro && !cienteDinheiro ? 'Marque a confirmação acima para aceitar' : undefined}
                 className="w-full px-4 py-3 text-sm font-bold text-white bg-green-600 rounded-xl shadow hover:bg-green-700 active:scale-95 transition-all flex items-center justify-center gap-2 min-h-[48px] disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <CheckCircle size={18} />

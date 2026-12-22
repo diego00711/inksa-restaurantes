@@ -8,7 +8,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useAuth } from '../context/AuthContext';
 import { useNotificationSound } from '../hooks/useNotificationSound';
 import { supabase } from '../lib/supabase';
-import { Clock, ChefHat, CheckCircle2, Maximize2, Bell } from 'lucide-react';
+import { Clock, ChefHat, CheckCircle2, Maximize2, Bell, ShieldAlert } from 'lucide-react';
 import { parseItensDoPedido } from '../utils/orderItems';
 import { mensagemDeErro } from '../utils/mensagemDeErro.js';
 
@@ -70,6 +70,14 @@ export function KdsPage() {
   const playSound = useNotificationSound();
   const knownIds = useRef(null);
   const [busy, setBusy] = useState({});
+  // PEDIDO EM DINHEIRO NA KDS. O painel comum pede uma marcação antes de
+  // aceitar; aqui seria errado copiar a caixinha, porque esta tela existe
+  // para o toque rápido no meio do movimento. Então é um toque a mais, e só
+  // em pedido de dinheiro: o aviso cobre os botões de tempo até a loja dizer
+  // que conferiu. Sem isto a KDS seria o buraco por onde o pedido falso
+  // entrava sem ninguém ler nada — e regra que entra num caminho só não é
+  // regra, foi o que o payment.py já ensinou aqui.
+  const [cienteCash, setCienteCash] = useState({});
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -194,15 +202,37 @@ export function KdsPage() {
             {cols.novos.map((o) => (
               <KdsCard key={o.id} order={o} accent="border-blue-500">
                 <div>
-                  <p className="text-gray-400 text-xs font-bold mb-1.5 uppercase">Aceitar e definir o tempo:</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[15, 30, 45].map((m) => (
-                      <button key={m} disabled={busy[o.id]} onClick={() => accept(o.id, m)}
-                        className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-black py-3 rounded-lg text-lg">
-                        {m}min
+                  {o.payment_method === 'cash' && !cienteCash[o.id] ? (
+                    <div className="rounded-lg border border-amber-500/60 bg-amber-500/10 p-3">
+                      <p className="flex items-center gap-1.5 text-sm font-black text-amber-300">
+                        <ShieldAlert className="w-4 h-4" />
+                        PAGAMENTO EM DINHEIRO
+                      </p>
+                      <p className="mt-1.5 text-xs leading-snug text-amber-100/90">
+                        O cliente paga na entrega. A Inksa não recebe nem segura
+                        esse valor — se o pedido for falso, não há pagamento
+                        preso para devolver. Confira o endereço e o contato.
+                      </p>
+                      <button
+                        onClick={() => setCienteCash((c) => ({ ...c, [o.id]: true }))}
+                        className="mt-2.5 w-full rounded-lg bg-amber-500 py-2.5 text-sm font-black text-gray-900 hover:bg-amber-400"
+                      >
+                        Conferi e estou ciente
                       </button>
-                    ))}
-                  </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-gray-400 text-xs font-bold mb-1.5 uppercase">Aceitar e definir o tempo:</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[15, 30, 45].map((m) => (
+                          <button key={m} disabled={busy[o.id]} onClick={() => accept(o.id, m)}
+                            className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-black py-3 rounded-lg text-lg">
+                            {m}min
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               </KdsCard>
             ))}
