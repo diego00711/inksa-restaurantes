@@ -1,11 +1,12 @@
 // src/components/OrderCard.jsx  ✅ PATCH
 
 import React, { useState } from 'react';
-import { Package, CheckCircle, Printer, ShieldCheck, ShieldAlert, Hand } from 'lucide-react';
+import { Package, CheckCircle, Printer, ShieldCheck, ShieldAlert, Hand, MessageCircle } from 'lucide-react';
 import { orderService } from '../services/orderService';
 import { parseItensDoPedido } from '../utils/orderItems';
 import { numeroPedido } from '../utils/pedidoNumero';
 import { brl } from '../utils/dinheiro';
+import { telefoneFormatado, linkWhatsApp } from '../utils/telefone';
 
 const StatusBadge = ({ status }) => {
   const statusColors = {
@@ -149,6 +150,40 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
             <span className="font-semibold">Cliente:</span>{' '}
             {order.client_name || order.client_first_name || (order.client_id ? String(order.client_id).substring(0, 20) + '...' : 'N/A')}
           </p>
+
+          {/* CONTATO DO CLIENTE. O número fica à vista para quem vai ligar do
+              fixo da loja, e o botão abre a conversa para quem usa o celular.
+              Sem telefone não desenhamos botão morto: o aviso explica por quê. */}
+          {order.client_phone ? (
+            <p className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold">Contato:</span>
+              <a
+                href={`tel:${order.client_phone}`}
+                className="tabular-nums text-gray-800 hover:underline"
+              >
+                {telefoneFormatado(order.client_phone)}
+              </a>
+              {linkWhatsApp(order.client_phone) && (
+                <a
+                  href={linkWhatsApp(
+                    order.client_phone,
+                    `Olá! Aqui é sobre o seu pedido ${numeroPedido(order)} no Inksa Delivery.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                >
+                  <MessageCircle size={12} />
+                  WhatsApp
+                </a>
+              )}
+            </p>
+          ) : (
+            <p className="text-amber-700">
+              <span className="font-semibold">Contato:</span> sem telefone no cadastro
+            </p>
+          )}
 
           {orderItems.length > 0 && (
             <div className="mt-1">

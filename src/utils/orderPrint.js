@@ -1,5 +1,6 @@
 import { parseItensDoPedido } from './orderItems';
 import { numeroPedido } from './pedidoNumero';
+import { telefoneFormatado } from './telefone';
 // Impressão do pedido (comanda) e "sumir do aparelho".
 //
 // IMPRIMIR: monta uma via simples de 80mm e manda pra impressora pelo próprio
@@ -90,6 +91,10 @@ export function printOrder(order, restaurantName = '', entregaPropria = false) {
   const frete = Number(order?.delivery_fee ?? 0) || taxaNosItens;
   const total = Number(order?.total_amount ?? 0);
   const cliente = order?.client_name || order?.client_first_name || 'Cliente';
+  // O cupom é o papel que vai JUNTO com a entrega. Quem está na rua não tem
+  // o painel aberto, então o telefone impresso é o único contato que ele
+  // carrega quando o endereço não bate — foi o que faltou em 21/12/2026.
+  const telefoneTxt = telefoneFormatado(order?.client_phone);
   const quando = order?.created_at ? new Date(order.created_at).toLocaleString('pt-BR') : '';
 
   let endereco = order?.delivery_address;
@@ -172,6 +177,7 @@ export function printOrder(order, restaurantName = '', entregaPropria = false) {
   <div class="sub">${escapeHtml(quando)}</div>
   <hr>
   <div><strong>Cliente:</strong> ${escapeHtml(cliente)}</div>
+  ${telefoneTxt ? `<div><strong>Contato:</strong> ${escapeHtml(telefoneTxt)}</div>` : ''}
   ${enderecoTxt ? `<div><strong>Entrega:</strong> ${escapeHtml(enderecoTxt)}</div>` : ''}
   <hr>
   ${itens.length

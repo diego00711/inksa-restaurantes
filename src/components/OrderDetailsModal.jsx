@@ -1,13 +1,14 @@
 // src/components/OrderDetailsModal.jsx - VERSÃO CORRIGIDA
 
 import React, { useState, useEffect } from 'react';
-import { X, Printer } from 'lucide-react';
+import { X, Printer, MessageCircle } from 'lucide-react';
 import { orderService } from '../services/orderService';
 import { useToast } from '../context/ToastContext.jsx';
 import { printOrder, ehAplicativo, ENDERECO_WEB, abrirNoNavegador } from '../utils/orderPrint';
 import { detalharOpcoes, precoBase } from '../utils/orderItems';
 import { numeroPedido } from '../utils/pedidoNumero';
 import { brl } from '../utils/dinheiro';
+import { telefoneFormatado, linkWhatsApp } from '../utils/telefone';
 import { OrderFinanceDetails } from './OrderFinanceDetails';
 
 // O checkout do cliente grava a taxa de entrega como um ITEM do pedido, além de
@@ -150,6 +151,35 @@ export function OrderDetailsModal({ order, onClose, restaurantName = '' }) {
                     ? `${fullOrderDetails.client_first_name} ${fullOrderDetails.client_last_name}`
                     : fullOrderDetails.client_first_name || 'Nome não disponível')}
               </p>
+
+              {/* Mesmo contato do card, repetido aqui porque é desta tela que
+                  a loja trata o pedido com problema — ver utils/telefone.js. */}
+              {fullOrderDetails.client_phone ? (
+                <p className="mt-1 flex items-center gap-2 flex-wrap text-gray-600">
+                  <a
+                    href={`tel:${fullOrderDetails.client_phone}`}
+                    className="tabular-nums hover:underline"
+                  >
+                    {telefoneFormatado(fullOrderDetails.client_phone)}
+                  </a>
+                  {linkWhatsApp(fullOrderDetails.client_phone) && (
+                    <a
+                      href={linkWhatsApp(
+                        fullOrderDetails.client_phone,
+                        `Olá! Aqui é sobre o seu pedido ${numeroPedido(fullOrderDetails)} no Inksa Delivery.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                    >
+                      <MessageCircle size={14} />
+                      Falar no WhatsApp
+                    </a>
+                  )}
+                </p>
+              ) : (
+                <p className="mt-1 text-sm text-amber-700">Sem telefone no cadastro</p>
+              )}
             </div>
 
             <div className="border-b pb-2">
