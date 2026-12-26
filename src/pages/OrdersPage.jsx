@@ -12,7 +12,8 @@ import { useAuth } from '../context/AuthContext';
 import { useProfile } from '../context/ProfileContext';
 import { useNotificationSound } from '../hooks/useNotificationSound';
 import { supabase } from '../lib/supabase';
-import { SlidersHorizontal, Trash2, TrendingUp, ShoppingBag, DollarSign, Clock, AlertCircle, Star, X } from 'lucide-react';
+import { SlidersHorizontal, Trash2, TrendingUp, ShoppingBag, DollarSign, Clock, AlertCircle, Star, X,
+         Inbox, ChefHat, Package, Bike, CheckCircle2 } from 'lucide-react';
 import SocialDayBanner from '../components/SocialDayBanner';
 import SponsoredStrip from '../components/SponsoredStrip';
 import ClientReviewForm from '../components/ClientReviewForm';
@@ -137,11 +138,11 @@ function KPIBar({ orders }) {
 }
 
 // ─── Column header ────────────────────────────────────────────────────────────
-function ColumnHeader({ emoji, title, count, color, textColor, hasNew }) {
+function ColumnHeader({ Icone, title, count, color, textColor, hasNew }) {
   return (
     <div className={`flex items-center justify-between mb-3 p-2 rounded-lg ${hasNew ? 'animate-pulse' : ''}`}>
       <h2 className={`text-sm font-bold ${textColor} flex items-center gap-1.5`}>
-        <span>{emoji}</span>
+        <Icone className="h-4 w-4 shrink-0" aria-hidden="true" />
         {title}
       </h2>
       <span className={`text-xs font-black px-2.5 py-1 rounded-full ${color} ${textColor}`}>{count}</span>
@@ -156,7 +157,7 @@ function ColumnHeader({ emoji, title, count, color, textColor, hasNew }) {
 // Era por isso que o "tempo estimado de preparo" escolhido (ex.: 60min) voltava
 // sozinho pro padrão de 20min alguns segundos depois.
 function Col({
-  bg, emoji, title, count, textColor, badgeColor, orders,
+  bg, Icone, title, count, textColor, badgeColor, orders,
   showRemove = false, isNewCol = false,
   hasNewOrders, newOrderIds, isOwnDelivery,
   onUpdateStatus, onAcceptOrder, onViewDetails, onConfirmPickup, onConfirmDelivery,
@@ -164,7 +165,7 @@ function Col({
 }) {
   return (
     <div className={`${bg} rounded-xl p-3 flex flex-col min-w-[240px] border border-white/80 shadow-sm`}>
-      <ColumnHeader emoji={emoji} title={title} count={count} color={badgeColor} textColor={textColor} hasNew={isNewCol && hasNewOrders} />
+      <ColumnHeader Icone={Icone} title={title} count={count} color={badgeColor} textColor={textColor} hasNew={isNewCol && hasNewOrders} />
       <div className="space-y-3 overflow-y-auto max-h-[60vh] pr-0.5">
         {orders.length > 0 ? (
           orders.map(order => (
@@ -567,17 +568,17 @@ export function OrdersPage() {
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">De</label>
               <input type="date" name="startDate" value={filters.startDate} onChange={handleInputChange}
-                className="w-full rounded-lg border border-gray-300 shadow-sm text-base focus:border-indigo-500 focus:ring-indigo-500 min-h-[44px] px-2" />
+                className="w-full rounded-lg border border-gray-300 shadow-sm text-base focus:border-orange-500 focus:ring-orange-500 min-h-[44px] px-2" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Até</label>
               <input type="date" name="endDate" value={filters.endDate} onChange={handleInputChange}
-                className="w-full rounded-lg border border-gray-300 shadow-sm text-base focus:border-indigo-500 focus:ring-indigo-500 min-h-[44px] px-2" />
+                className="w-full rounded-lg border border-gray-300 shadow-sm text-base focus:border-orange-500 focus:ring-orange-500 min-h-[44px] px-2" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Ordenar por</label>
               <select name="sortBy" value={filters.sortBy} onChange={handleInputChange}
-                className="w-full rounded-lg border border-gray-300 shadow-sm text-base focus:border-indigo-500 focus:ring-indigo-500 min-h-[44px] px-2">
+                className="w-full rounded-lg border border-gray-300 shadow-sm text-base focus:border-orange-500 focus:ring-orange-500 min-h-[44px] px-2">
                 <option value="created_at">Data</option>
                 <option value="total_amount">Valor</option>
               </select>
@@ -585,7 +586,7 @@ export function OrdersPage() {
             <div className="flex gap-2">
               <button onClick={handleApplyFilters} disabled={applying}
                 className={`flex-1 py-2 px-4 text-sm font-semibold rounded-lg text-white transition-colors min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-70 ${
-                  filterApplied ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'
+                  filterApplied ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-orange-500 hover:bg-orange-600'
                 }`}>
                 {applying ? (
                   <>
@@ -614,32 +615,32 @@ export function OrdersPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3 min-w-max 2xl:min-w-0">
             <Col {...colProps}
-              bg="bg-blue-50" emoji="📥" title="Novos" count={columns.novos.length}
+              bg="bg-blue-50" Icone={Inbox} title="Novos" count={columns.novos.length}
               textColor="text-blue-700" badgeColor="bg-blue-200"
               orders={columns.novos} isNewCol
             />
             <Col {...colProps}
-              bg="bg-orange-50" emoji="👨‍🍳" title="Preparando" count={columns.emPreparo.length}
+              bg="bg-orange-50" Icone={ChefHat} title="Preparando" count={columns.emPreparo.length}
               textColor="text-orange-700" badgeColor="bg-orange-200"
               orders={columns.emPreparo}
             />
             <Col {...colProps}
-              bg="bg-yellow-50" emoji="📦" title="Prontos" count={columns.prontos.length}
+              bg="bg-yellow-50" Icone={Package} title="Prontos" count={columns.prontos.length}
               textColor="text-yellow-700" badgeColor="bg-yellow-200"
               orders={columns.prontos}
             />
             <Col {...colProps}
-              bg="bg-pink-50" emoji="⏳" title="Aguardando" count={columns.aguardandoRetirada.length}
+              bg="bg-pink-50" Icone={Clock} title="Aguardando" count={columns.aguardandoRetirada.length}
               textColor="text-pink-700" badgeColor="bg-pink-200"
               orders={columns.aguardandoRetirada}
             />
             <Col {...colProps}
-              bg="bg-purple-50" emoji="🚗" title="Em Rota" count={columns.saiuParaEntrega.length}
+              bg="bg-purple-50" Icone={Bike} title="Em Rota" count={columns.saiuParaEntrega.length}
               textColor="text-purple-700" badgeColor="bg-purple-200"
               orders={columns.saiuParaEntrega}
             />
             <Col {...colProps}
-              bg="bg-green-50" emoji="✅" title="Entregues" count={columns.entregues.length}
+              bg="bg-green-50" Icone={CheckCircle2} title="Entregues" count={columns.entregues.length}
               textColor="text-green-700" badgeColor="bg-green-200"
               orders={columns.entregues} showRemove
             />

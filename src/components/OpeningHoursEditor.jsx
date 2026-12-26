@@ -39,14 +39,14 @@ export default function OpeningHoursEditor({ value, onChange, auto, onAutoChange
           <span className="text-sm font-medium text-gray-700">Abrir/fechar automaticamente</span>
           <div className="relative">
             <input type="checkbox" checked={!!auto} onChange={(e) => onAutoChange(e.target.checked)} className="sr-only" />
-            <div className={`w-11 h-6 rounded-full transition-colors ${auto ? "bg-indigo-600" : "bg-gray-300"}`} />
+            <div className={`w-11 h-6 rounded-full transition-colors ${auto ? "bg-orange-500" : "bg-gray-300"}`} />
             <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${auto ? "translate-x-5" : ""}`} />
           </div>
         </label>
       </div>
 
       {auto && (
-        <p className="text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md p-2 mb-4">
+        <p className="text-xs text-orange-500 bg-orange-50 border border-orange-100 rounded-md p-2 mb-4">
           Com a abertura automática ligada, seu restaurante abre e fecha sozinho conforme os horários abaixo.
           O botão manual "Aberto/Fechado" passa a ser controlado pelo sistema.
         </p>
@@ -62,7 +62,7 @@ export default function OpeningHoursEditor({ value, onChange, auto, onAutoChange
                   type="checkbox"
                   checked={!!slot.enabled}
                   onChange={(e) => updateDay(d.key, { enabled: e.target.checked })}
-                  className="h-4 w-4 text-indigo-600 rounded"
+                  className="h-4 w-4 text-orange-500 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">{d.label}</span>
               </label>
@@ -85,7 +85,7 @@ export default function OpeningHoursEditor({ value, onChange, auto, onAutoChange
                   <button
                     type="button"
                     onClick={() => copyToAll(d.key)}
-                    className="text-xs text-indigo-600 hover:underline ml-1"
+                    className="text-xs text-orange-500 hover:underline ml-1"
                   >
                     aplicar a todos
                   </button>

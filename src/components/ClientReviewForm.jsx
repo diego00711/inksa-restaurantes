@@ -108,7 +108,7 @@ export default function ClientReviewForm({ clientId, orderId, token, onSuccess }
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Rating Section */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+      <div className="bg-gradient-to-r from-blue-50 to-orange-50 rounded-xl p-6 border border-blue-200">
         <label className="block text-lg font-semibold text-gray-800 mb-4">
           Como foi sua experiência com este cliente?
         </label>

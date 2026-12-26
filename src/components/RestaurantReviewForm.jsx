@@ -224,7 +224,7 @@ export default function RestaurantReviewForm({ restaurantId, orderId, token, onS
       </div>
 
       {/* Category Ratings */}
-      <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-6 border border-purple-200">
+      <div className="bg-gradient-to-r from-purple-50 to-orange-50 rounded-xl p-6 border border-purple-200">
         <CategoryRatings
           ratings={categoryRatings}
           onRatingChange={handleCategoryRatingChange}

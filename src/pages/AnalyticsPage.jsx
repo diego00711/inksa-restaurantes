@@ -285,9 +285,9 @@ export function AnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500">Clientes Únicos</p>
-              <p className="text-2xl font-bold text-indigo-600 mt-1">{metricas.clientes_unicos || '0'}</p>
+              <p className="text-2xl font-bold text-orange-500 mt-1">{metricas.clientes_unicos || '0'}</p>
             </div>
-            <Users className="h-8 w-8 text-indigo-300" />
+            <Users className="h-8 w-8 text-orange-200" />
           </div>
         </div>
 
@@ -342,7 +342,7 @@ export function AnalyticsPage() {
                 <span className="text-gray-600">Clientes que voltaram</span>
                 <p className="text-xs text-gray-400">Pediram 2 ou mais vezes no período</p>
               </div>
-              <span className="font-semibold text-indigo-600">
+              <span className="font-semibold text-orange-500">
                 {insights.clientes_recorrentes || 0}
                 <span className="text-sm font-normal text-gray-400 ml-1">
                   ({insights.taxa_recorrencia ?? 0}%)

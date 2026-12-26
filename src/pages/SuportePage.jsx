@@ -105,7 +105,7 @@ function NovoTicket({ onCreated, onCancel, sugestao = false }) {
       )}
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onCancel} className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
-        <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-bold bg-indigo-600 text-white rounded-lg disabled:opacity-60 flex items-center gap-1">
+        <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-bold bg-orange-500 text-white rounded-lg disabled:opacity-60 flex items-center gap-1">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} {sugestao ? MODO_SUGESTAO.botao : 'Abrir chamado'}
         </button>
       </div>
@@ -147,7 +147,7 @@ function TicketDetalhe({ ticketId, onBack }) {
     fetchData();
   };
 
-  if (loading) return <div className="flex justify-center py-10"><Loader2 className="animate-spin h-8 w-8 text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="animate-spin h-8 w-8 text-orange-500" /></div>;
   if (!data) return <p className="text-sm text-gray-500">Chamado não encontrado.</p>;
 
   const { ticket, messages } = data;
@@ -171,7 +171,7 @@ function TicketDetalhe({ ticketId, onBack }) {
             const isMe = m.author_role !== 'admin';
             return (
               <div key={m.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${isMe ? 'bg-indigo-100 text-indigo-900' : 'bg-gray-100 text-gray-800'}`}>
+                <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${isMe ? 'bg-orange-100 text-orange-900' : 'bg-gray-100 text-gray-800'}`}>
                   <p className="text-xs font-semibold mb-0.5">{isMe ? 'Você' : 'Suporte Inksa'}</p>
                   <p className="text-sm whitespace-pre-wrap break-words">{m.body}</p>
                   <p className="text-[10px] text-gray-500 mt-1">{new Date(m.created_at).toLocaleString('pt-BR')}</p>
@@ -184,7 +184,7 @@ function TicketDetalhe({ ticketId, onBack }) {
           <>
             <form onSubmit={send} className="flex gap-2 mt-4">
               <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Escreva uma resposta…" className="flex-1 border rounded-full px-4 py-2 text-sm" />
-              <button type="submit" disabled={sending || !body.trim()} className="bg-indigo-600 text-white rounded-full p-2 disabled:opacity-50">
+              <button type="submit" disabled={sending || !body.trim()} className="bg-orange-500 text-white rounded-full p-2 disabled:opacity-50">
                 {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>
             </form>
@@ -239,14 +239,14 @@ export default function SuportePage() {
     <div className="container mx-auto px-4 py-6 max-w-3xl space-y-4">
       <div className="flex justify-between items-center gap-3">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Central de Suporte</h1>
-        <button onClick={() => setView('new')} className="flex items-center gap-1 bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm font-bold">
+        <button onClick={() => setView('new')} className="flex items-center gap-1 bg-orange-500 text-white px-3 py-2 rounded-lg text-sm font-bold">
           <Plus className="w-4 h-4" /> Novo chamado
         </button>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3">
-        <a href={`mailto:${supportInfo.email}`} className="bg-white rounded-xl border border-gray-100 p-4 flex items-center gap-3 hover:border-indigo-200 hover:shadow-sm transition-all">
-          <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center"><Mail className="w-5 h-5 text-indigo-600" /></div>
+        <a href={`mailto:${supportInfo.email}`} className="bg-white rounded-xl border border-gray-100 p-4 flex items-center gap-3 hover:border-orange-200 hover:shadow-sm transition-all">
+          <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center"><Mail className="w-5 h-5 text-orange-500" /></div>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-800">E-mail direto</p>
             <p className="text-xs text-gray-500 truncate">{supportInfo.email}</p>
@@ -264,12 +264,12 @@ export default function SuportePage() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-100">
         <div className="p-4 border-b border-gray-100"><h2 className="font-semibold text-gray-800">Meus chamados</h2></div>
         {loading ? (
-          <div className="flex justify-center py-10"><Loader2 className="animate-spin h-8 w-8 text-indigo-600" /></div>
+          <div className="flex justify-center py-10"><Loader2 className="animate-spin h-8 w-8 text-orange-500" /></div>
         ) : tickets.length === 0 ? (
           <div className="text-center py-10 px-4">
             <MessageCircle className="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p className="text-sm text-gray-500">Você ainda não abriu nenhum chamado.</p>
-            <button onClick={() => setView('new')} className="mt-3 text-sm font-medium text-indigo-600 hover:underline">Abrir o primeiro</button>
+            <button onClick={() => setView('new')} className="mt-3 text-sm font-medium text-orange-500 hover:underline">Abrir o primeiro</button>
           </div>
         ) : (
           <div className="divide-y divide-gray-50">
@@ -311,10 +311,10 @@ export default function SuportePage() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
         <h2 className="font-semibold text-gray-800 mb-2">Informações legais</h2>
         <div className="flex flex-col gap-2 text-sm">
-          <a href="https://inksadelivery.com.br/termos" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Termos de Uso</a>
-          <a href="https://inksadelivery.com.br/privacidade" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Política de Privacidade</a>
-          <a href="https://inksadelivery.com.br/excluir-conta" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Excluir minha conta</a>
-          <a href="https://inksadelivery.com.br/excluir-dados" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Exclusão de dados</a>
+          <a href="https://inksadelivery.com.br/termos" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">Termos de Uso</a>
+          <a href="https://inksadelivery.com.br/privacidade" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">Política de Privacidade</a>
+          <a href="https://inksadelivery.com.br/excluir-conta" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">Excluir minha conta</a>
+          <a href="https://inksadelivery.com.br/excluir-dados" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">Exclusão de dados</a>
         </div>
       </div>
     </div>

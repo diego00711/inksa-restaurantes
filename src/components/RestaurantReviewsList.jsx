@@ -162,7 +162,7 @@ export default function RestaurantReviewsList({ restaurantId, onDataLoaded }) {
             <Award className="h-8 w-8 text-yellow-500" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+        <div className="bg-gradient-to-br from-blue-50 to-orange-50 rounded-xl p-6 border border-blue-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-blue-700 text-sm font-medium mb-1">Total de Avaliações</p>

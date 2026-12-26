@@ -332,7 +332,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors min-h-[44px]"
+            className="px-4 py-2 bg-orange-500 text-white font-semibold rounded-lg shadow-md hover:bg-orange-600 transition-colors min-h-[44px]"
           >
             Editar Perfil
           </button>
@@ -357,7 +357,7 @@ export function SettingsPage() {
                 )}
                 {isEditing && (
                   <div>
-                    <label htmlFor="logo-upload" className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label htmlFor="logo-upload" className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500">
                       <span>Mudar foto</span>
                       <input id="logo-upload" name="logo-upload" type="file" className="sr-only" accept="image/*" onChange={handleLogoChange} />
                     </label>
@@ -372,15 +372,15 @@ export function SettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="restaurant_name" className="block text-sm font-medium text-gray-700">Nome da Loja</label>
-                  <input type="text" name="restaurant_name" id="restaurant_name" value={profileData.restaurant_name || ''} onChange={handleChange} disabled={!isEditing} required className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"/>
+                  <input type="text" name="restaurant_name" id="restaurant_name" value={profileData.restaurant_name || ''} onChange={handleChange} disabled={!isEditing} required className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500"/>
                 </div>
                 <div>
                   <label htmlFor="phone" className="block text-sm font-medium text-gray-700">Telefone</label>
-                  <input type="tel" name="phone" id="phone" value={profileData.phone || ''} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"/>
+                  <input type="tel" name="phone" id="phone" value={profileData.phone || ''} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500"/>
                 </div>
                 <div>
                   <label htmlFor="segment" className="block text-sm font-medium text-gray-700">Segmento</label>
-                  <select name="segment" id="segment" value={profileData.segment || 'restaurante'} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                  <select name="segment" id="segment" value={profileData.segment || 'restaurante'} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500">
                     {SEGMENTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                   </select>
                   <p className="text-xs text-gray-500 mt-1">Como você aparece no app do cliente (filtro do topo).</p>
@@ -399,7 +399,7 @@ export function SettingsPage() {
                           key={t}
                           disabled={!isEditing}
                           onClick={() => toggleCuisine(t)}
-                          className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${selected ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-300 hover:border-indigo-400'} ${!isEditing ? 'opacity-60 cursor-not-allowed' : ''}`}
+                          className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${selected ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-300 hover:border-orange-300'} ${!isEditing ? 'opacity-60 cursor-not-allowed' : ''}`}
                         >
                           {t}
                         </button>
@@ -410,7 +410,7 @@ export function SettingsPage() {
                 </div>
                 <div className="md:col-span-2">
                   <label htmlFor="description" className="block text-sm font-medium text-gray-700">Descrição Curta da Loja</label>
-                  <textarea name="description" id="description" rows="3" value={profileData.description || ''} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                  <textarea name="description" id="description" rows="3" value={profileData.description || ''} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500"></textarea>
                 </div>
               </div>
             </div>
@@ -452,7 +452,7 @@ export function SettingsPage() {
               </div>
 
               {profileData.delivery_type === 'own' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border-l-4 border-indigo-200 bg-indigo-50 rounded-md">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border-l-4 border-orange-200 bg-orange-50 rounded-md">
                   <div>
                     <label htmlFor="delivery_time" className="block text-sm font-medium text-gray-700">Tempo de Entrega (ex: 30-45 min)</label>
                     <input type="text" name="delivery_time" id="delivery_time" value={profileData.delivery_time || ''} onChange={handleChange} disabled={!isEditing} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
@@ -525,7 +525,7 @@ export function SettingsPage() {
                       onChange={handleChange} disabled={!isEditing}
                       className="sr-only"
                     />
-                    <div className={`w-11 h-6 rounded-full transition-colors duration-200 ${(profileData.accepts_cash ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`} />
+                    <div className={`w-11 h-6 rounded-full transition-colors duration-200 ${(profileData.accepts_cash ?? false) ? 'bg-orange-500' : 'bg-gray-300'}`} />
                     <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${(profileData.accepts_cash ?? false) ? 'translate-x-5' : ''}`} />
                   </div>
                   <span className="text-sm font-medium text-gray-700">
@@ -566,7 +566,7 @@ export function SettingsPage() {
                     onChange={handleChange} disabled={!isEditing}
                     className="sr-only"
                   />
-                  <div className={`w-11 h-6 rounded-full transition-colors duration-200 ${(profileData.accepts_pickup ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`} />
+                  <div className={`w-11 h-6 rounded-full transition-colors duration-200 ${(profileData.accepts_pickup ?? false) ? 'bg-orange-500' : 'bg-gray-300'}`} />
                   <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${(profileData.accepts_pickup ?? false) ? 'translate-x-5' : ''}`} />
                 </div>
                 <span className="text-sm font-medium text-gray-700">
@@ -596,7 +596,7 @@ export function SettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
                 <div className="col-span-6 md:col-span-3">
                   <label htmlFor="address_zipcode" className="block text-sm font-medium text-gray-700">
-                    CEP {cepLoading && <span className="text-indigo-600 font-normal">buscando…</span>}
+                    CEP {cepLoading && <span className="text-orange-500 font-normal">buscando…</span>}
                   </label>
                   <input type="text" name="address_zipcode" inputMode="numeric" maxLength="9" placeholder="00000-000" value={profileData.address_zipcode || ''} onChange={handleCepChange} disabled={!isEditing} className="mt-1 w-full px-3 py-2 text-base border border-gray-300 rounded-md"/>
                   <p className="text-xs text-gray-500 mt-1">Preenche rua, bairro, cidade e UF automaticamente.</p>
@@ -691,7 +691,7 @@ export function SettingsPage() {
                 >
                   Cancelar
                 </button>
-                <button type="submit" disabled={isSaving} className="flex items-center justify-center gap-2 w-full sm:w-48 px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors disabled:bg-indigo-400 disabled:cursor-not-allowed min-h-[44px]">
+                <button type="submit" disabled={isSaving} className="flex items-center justify-center gap-2 w-full sm:w-48 px-6 py-2 bg-orange-500 text-white font-semibold rounded-lg shadow-md hover:bg-orange-600 transition-colors disabled:bg-orange-300 disabled:cursor-not-allowed min-h-[44px]">
                   {isSaving ? <><Loader size={18} className="animate-spin" /> A guardar...</> : <><Save size={18} /> Guardar Alterações</>}
                 </button>
               </div>

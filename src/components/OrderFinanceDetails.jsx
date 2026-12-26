@@ -80,7 +80,7 @@ function Linha({ rotulo, valor, forte = false, negativo = false, dica = null }) 
 
 function Secao({ icone: Icone, titulo, children, destaque = false }) {
   return (
-    <div className={`rounded-lg border p-3 ${destaque ? 'border-indigo-200 bg-indigo-50/40' : 'border-gray-200 bg-gray-50/60'}`}>
+    <div className={`rounded-lg border p-3 ${destaque ? 'border-orange-200 bg-orange-50/40' : 'border-gray-200 bg-gray-50/60'}`}>
       <h4 className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
         <Icone size={16} className="shrink-0" /> {titulo}
       </h4>
@@ -167,7 +167,7 @@ export function OrderFinanceDetails({ order }) {
           />
         )}
         {liquido !== null && liquido !== undefined && (
-          <div className="mt-2 pt-2 border-t border-indigo-200">
+          <div className="mt-2 pt-2 border-t border-orange-200">
             <Linha rotulo="Seu valor líquido" valor={brl(liquido)} forte />
           </div>
         )}

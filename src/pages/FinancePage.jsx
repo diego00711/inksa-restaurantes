@@ -110,7 +110,7 @@ export default function FinancePage() {
         </div>
 
         {/* Próximo Repasse — responde "quando cai?" */}
-        <div className="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white">
+        <div className="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-blue-500 to-orange-500 p-6 text-white">
           <Calendar className="absolute -top-3 -right-3 h-24 w-24 opacity-20" />
           <div className="relative">
             <div className="inline-flex p-2 rounded-xl bg-white/20 mb-3"><Calendar className="h-5 w-5" /></div>
@@ -164,7 +164,7 @@ export default function FinancePage() {
           comprovante e a ocorrência, se houve. */}
       <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
         <h2 className="text-lg font-bold text-gray-800 mb-1 flex items-center gap-2">
-          <Receipt className="h-5 w-5 text-indigo-600" /> Seus pedidos, um por um
+          <Receipt className="h-5 w-5 text-orange-500" /> Seus pedidos, um por um
         </h2>
         <p className="text-xs text-gray-500 mb-4">
           Toque em qualquer pedido para ver o extrato completo dele.

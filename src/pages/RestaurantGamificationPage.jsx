@@ -548,14 +548,14 @@ export default function RestaurantGamificationPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500">Posição no Ranking</p>
-              <p className="text-3xl font-bold text-indigo-600 mt-1">
+              <p className="text-3xl font-bold text-orange-500 mt-1">
                 {myRankOrders > 0 ? `#${myRankOrders}` : '—'}
               </p>
               {myRankOrders > 0 && (
                 <p className="text-xs text-gray-400 mt-1">entre {leaderboard.length} restaurantes</p>
               )}
             </div>
-            <Medal className="h-12 w-12 text-indigo-300" />
+            <Medal className="h-12 w-12 text-orange-200" />
           </div>
         </div>
       </div>
@@ -587,7 +587,7 @@ export default function RestaurantGamificationPage() {
       <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-indigo-500" />
+            <TrendingUp className="h-5 w-5 text-orange-500" />
             <h2 className="text-lg sm:text-xl font-bold text-gray-800">Ranking de Restaurantes</h2>
           </div>
         </div>
@@ -666,7 +666,7 @@ export default function RestaurantGamificationPage() {
                   )}
 
                   <div className="text-right shrink-0 hidden sm:block">
-                    <p className="text-xs font-semibold text-indigo-600">{pts.toLocaleString('pt-BR')} pts</p>
+                    <p className="text-xs font-semibold text-orange-500">{pts.toLocaleString('pt-BR')} pts</p>
                   </div>
                 </div>
               );
@@ -865,7 +865,7 @@ export default function RestaurantGamificationPage() {
       {/* ── 5. Desafios Ativos ──────────────────────────────────────────── */}
       <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Swords className="h-5 w-5 text-indigo-500" />
+          <Swords className="h-5 w-5 text-orange-500" />
           <h2 className="text-lg sm:text-xl font-bold text-gray-800">Desafios Ativos</h2>
         </div>
 
@@ -904,14 +904,14 @@ export default function RestaurantGamificationPage() {
                   className={`rounded-lg border p-4 ${
                     done
                       ? 'border-green-200 bg-green-50'
-                      : 'border-gray-100 hover:border-indigo-200 hover:bg-indigo-50/30 transition-colors'
+                      : 'border-gray-100 hover:border-orange-200 hover:bg-orange-50/30 transition-colors'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
                       {done
                         ? <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
-                        : <Swords className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+                        : <Swords className="h-4 w-4 text-orange-500 shrink-0 mt-0.5" />
                       }
                       <div>
                         <p className="text-sm font-semibold text-gray-800">{title}</p>
@@ -919,14 +919,14 @@ export default function RestaurantGamificationPage() {
                       </div>
                     </div>
                     {reward != null && (
-                      <span className="shrink-0 text-xs font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded-full flex items-center gap-1">
+                      <span className="shrink-0 text-xs font-bold text-orange-500 bg-orange-100 px-2 py-1 rounded-full flex items-center gap-1">
                         <Zap className="h-3 w-3" />
                         +{reward} pts
                       </span>
                     )}
                   </div>
 
-                  <ProgressBar value={current} max={target} color={done ? 'bg-green-500' : 'bg-indigo-500'} />
+                  <ProgressBar value={current} max={target} color={done ? 'bg-green-500' : 'bg-orange-500'} />
 
                   <div className="flex items-center justify-between mt-1.5">
                     <span className="text-xs text-gray-500">
@@ -939,7 +939,7 @@ export default function RestaurantGamificationPage() {
                           {deadlineLabel}
                         </span>
                       )}
-                      <span className={`text-xs font-semibold ${done ? 'text-green-600' : 'text-indigo-600'}`}>
+                      <span className={`text-xs font-semibold ${done ? 'text-green-600' : 'text-orange-500'}`}>
                         {done ? 'Concluído!' : `${Math.round(pct)}%`}
                       </span>
                     </div>

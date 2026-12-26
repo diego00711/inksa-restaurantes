@@ -12,7 +12,7 @@ const StatusBadge = ({ status }) => {
   const statusColors = {
     'Pendente': 'bg-yellow-100 text-yellow-800',
     'Aceito': 'bg-blue-100 text-blue-800',
-    'Preparando': 'bg-indigo-100 text-indigo-800',
+    'Preparando': 'bg-orange-100 text-orange-800',
     'Pronto': 'bg-purple-100 text-purple-800',
     'Aguardando Retirada': 'bg-pink-100 text-pink-800',
     'Saiu para Entrega': 'bg-orange-100 text-orange-800',
@@ -85,10 +85,10 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
         // RETIRADA NO LOCAL: não há entrega nenhuma. O pedido fica pronto no
         // balcão até o cliente aparecer, e fecha com o código que ELE mostra.
         // Por isso para direto aqui, sem passar por "Saiu para Entrega".
-        if (ehRetirada) return { text: '✅ Confirmar Retirada', confirmDelivery: true };
+        if (ehRetirada) return { text: 'Confirmar Retirada', confirmDelivery: true };
         // ENTREGA PRÓPRIA: o restaurante despacha com a própria moto —
         // "Saiu para Entrega" direto, sem esperar entregador Inksa.
-        if (isOwnDelivery) return { text: '🛵 Saiu para Entrega', nextStatus: 'delivering' };
+        if (isOwnDelivery) return { text: 'Saiu para Entrega', nextStatus: 'delivering' };
         // ✅ não existe "ready_for_pickup"; usar accepted_by_delivery
         // o backend permite ready -> accepted_by_delivery via PUT /status
         return { text: 'Aguardar Retirada', nextStatus: 'accepted_by_delivery' };
@@ -97,7 +97,7 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
         // ENTREGA PRÓPRIA: o restaurante fecha a entrega, mas com o código que
         // o CLIENTE mostra — é a prova de que o motoboy dele entregou mesmo.
         // Por isso abre o modal em vez de mudar o status direto.
-        if (isOwnDelivery) return { text: '✅ Confirmar Entrega', confirmDelivery: true };
+        if (isOwnDelivery) return { text: 'Confirmar Entrega', confirmDelivery: true };
         return null;
       default:
         return null;
@@ -498,7 +498,7 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
                 disabled={busy}
                 className="w-full px-4 py-3 text-sm font-bold text-white bg-orange-500 rounded-xl shadow hover:bg-orange-600 active:scale-95 transition-all flex items-center justify-center gap-2 min-h-[48px] disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {busy ? 'Processando...' : '📦 Marcar como pronto'}
+                {busy ? 'Processando...' : 'Marcar como pronto'}
               </button>
             </div>
           ) : (
@@ -526,7 +526,7 @@ export default function OrderCard({ order, isOwnDelivery = false, onUpdateStatus
                       : run(onUpdateStatus, order.id, mainAction.nextStatus);
                   }}
                   disabled={busy}
-                  className="flex-1 px-3 py-2 text-xs font-medium text-white bg-indigo-600 rounded-md shadow-sm hover:bg-indigo-700 transition-colors min-h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex-1 px-3 py-2 text-xs font-medium text-white bg-orange-500 rounded-md shadow-sm hover:bg-orange-600 transition-colors min-h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {busy ? '...' : mainAction.text}
                 </button>

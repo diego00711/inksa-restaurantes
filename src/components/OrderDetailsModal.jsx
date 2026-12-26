@@ -62,7 +62,7 @@ export function OrderDetailsModal({ order, onClose, restaurantName = '' }) {
     switch (status) {
       case 'Pendente': return 'bg-yellow-100 text-yellow-800';
       case 'Aceito': return 'bg-blue-100 text-blue-800';
-      case 'Preparando': return 'bg-indigo-100 text-indigo-800';
+      case 'Preparando': return 'bg-orange-100 text-orange-800';
       case 'Pronto': return 'bg-purple-100 text-purple-800';
       case 'Aguardando Retirada': return 'bg-pink-100 text-pink-800';
       case 'accepted_by_delivery': return 'bg-pink-100 text-pink-800';
@@ -281,7 +281,7 @@ export function OrderDetailsModal({ order, onClose, restaurantName = '' }) {
               </button>
               <button
                 onClick={onClose}
-                className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors min-h-[44px]"
+                className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-lg transition-colors min-h-[44px]"
               >
                 Fechar
               </button>
