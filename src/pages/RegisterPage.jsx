@@ -84,7 +84,7 @@ export function RegisterPage() {
                             required
                             value={formData.restaurant_name}
                             onChange={handleChange}
-                            className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-400 focus:border-orange-400"
                         />
                     </div>
                     <div>
@@ -99,7 +99,7 @@ export function RegisterPage() {
                             required
                             value={formData.email}
                             onChange={handleChange}
-                            className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-400 focus:border-orange-400"
                         />
                     </div>
                      <div>
@@ -113,7 +113,7 @@ export function RegisterPage() {
                             required
                             value={formData.phone}
                             onChange={handleChange}
-                            className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            className="mt-1 block w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-400 focus:border-orange-400"
                         />
                     </div>
                     <div>
@@ -129,7 +129,7 @@ export function RegisterPage() {
                               required
                               value={formData.password}
                               onChange={handleChange}
-                              className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                              className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-400 focus:border-orange-400"
                           />
                           <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Ocultar senha" : "Mostrar senha"} tabIndex={-1} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600">
                             {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -149,7 +149,7 @@ export function RegisterPage() {
                               required
                               value={formData.confirmPassword}
                               onChange={handleChange}
-                              className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                              className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-400 focus:border-orange-400"
                           />
                           <button type="button" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"} tabIndex={-1} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600">
                             {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -158,15 +158,15 @@ export function RegisterPage() {
                     </div>
                     <p className="text-xs text-center text-gray-500">
                         Ao criar sua conta, você concorda com os{' '}
-                        <a href="https://inksadelivery.com.br/termos" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline">Termos de Uso</a>{' '}
+                        <a href="https://inksadelivery.com.br/termos" target="_blank" rel="noopener noreferrer" className="text-orange-500 underline">Termos de Uso</a>{' '}
                         e a{' '}
-                        <a href="https://inksadelivery.com.br/privacidade" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline">Política de Privacidade</a>.
+                        <a href="https://inksadelivery.com.br/privacidade" target="_blank" rel="noopener noreferrer" className="text-orange-500 underline">Política de Privacidade</a>.
                     </p>
                     <div>
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-400 min-h-[44px]"
+                            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-400 disabled:bg-orange-300 min-h-[44px]"
                         >
                             {isLoading ? <Loader className="animate-spin" /> : 'Registar'}
                         </button>
@@ -175,7 +175,7 @@ export function RegisterPage() {
                 <div className="text-center">
                     <p className="text-sm text-gray-600">
                         Já tem uma conta?{' '}
-                        <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+                        <Link to="/login" className="font-medium text-orange-500 hover:text-orange-400">
                             Faça o login aqui
                         </Link>
                     </p>

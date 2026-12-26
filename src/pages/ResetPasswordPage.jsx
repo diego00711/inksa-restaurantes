@@ -48,8 +48,8 @@ export function ResetPasswordPage() {
     <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
       <div className="w-full max-w-md p-6 sm:p-8 space-y-6 bg-white rounded-xl shadow-lg">
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100">
-            <Lock className="h-6 w-6 text-indigo-600" />
+          <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-orange-100">
+            <Lock className="h-6 w-6 text-orange-500" />
           </div>
           <h2 className="mt-4 text-2xl font-bold text-gray-900">Definir nova senha</h2>
         </div>
@@ -58,7 +58,7 @@ export function ResetPasswordPage() {
           <div className="text-center space-y-4">
             <CheckCircle className="h-10 w-10 text-green-500 mx-auto" />
             <p className="text-green-600">{message}</p>
-            <Link to="/login" className="inline-flex items-center justify-center w-full py-2.5 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 min-h-[44px]">
+            <Link to="/login" className="inline-flex items-center justify-center w-full py-2.5 rounded-md text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 min-h-[44px]">
               Ir para o Login
             </Link>
           </div>
@@ -68,7 +68,7 @@ export function ResetPasswordPage() {
               <label htmlFor="password" className="text-sm text-gray-600">Nova senha</label>
               <div className="relative mt-1">
                 <input id="password" type={showPwd ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-400" />
                 <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Ocultar senha" : "Mostrar senha"} tabIndex={-1} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600">
                   {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -78,7 +78,7 @@ export function ResetPasswordPage() {
               <label htmlFor="confirmPassword" className="text-sm text-gray-600">Confirmar nova senha</label>
               <div className="relative mt-1">
                 <input id="confirmPassword" type={showConfirm ? "text" : "password"} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  className="block w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-400" />
                 <button type="button" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"} tabIndex={-1} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600">
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -88,11 +88,11 @@ export function ResetPasswordPage() {
             {error && <p className="text-sm text-red-500 text-center">{error}</p>}
 
             <button type="submit" disabled={isLoading || !token}
-              className="w-full flex justify-center items-center py-2.5 px-4 min-h-[44px] rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 transition-colors">
+              className="w-full flex justify-center items-center py-2.5 px-4 min-h-[44px] rounded-md text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 disabled:bg-orange-200 transition-colors">
               {isLoading ? 'Redefinindo...' : 'Redefinir senha'}
             </button>
             <div className="text-sm text-center">
-              <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">Voltar para o Login</Link>
+              <Link to="/login" className="font-medium text-orange-500 hover:text-orange-400">Voltar para o Login</Link>
             </div>
           </form>
         )}
