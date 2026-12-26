@@ -65,9 +65,9 @@ export function LoginPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
-      <div className="p-8 bg-white rounded-xl shadow-md w-full max-w-sm">
+      <div className="p-8 bg-white rounded-2xl shadow-md w-full max-w-sm">
         <div className="text-center mb-6">
-          <img src="/inksa-marca.png" alt="Inksa Logo" className="h-10 w-auto mx-auto" />
+          <img src="/inksa-marca.png" alt="Inksa Logo" className="h-16 w-auto mx-auto" />
           <h1 className="text-2xl font-bold text-gray-900 mt-4">Acesse sua Conta</h1>
           <p className="text-gray-500 text-sm">Bem-vindo de volta!</p>
         </div>
@@ -78,9 +78,10 @@ export function LoginPage() {
             <input
               type="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
               id="email"
+              placeholder="seu@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+              className="w-full px-3 py-2 text-base border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               required
             />
           </div>
@@ -98,7 +99,7 @@ export function LoginPage() {
                 id="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                className="w-full pr-10 px-3 py-2 text-base border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 required
               />
               <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Ocultar senha" : "Mostrar senha"} tabIndex={-1} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600">
@@ -112,7 +113,7 @@ export function LoginPage() {
           <div>
             <button
               type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:bg-orange-300 min-h-[44px]"
+              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-primary hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:bg-orange-300 min-h-[44px]"
               disabled={isLoading}
             >
               {isLoading ? 'Entrando...' : 'Entrar'}

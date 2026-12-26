@@ -4,20 +4,21 @@
 // Ao concluir/pular: localStorage.setItem('inksa_onboarding_done', 'true')
 
 import React, { useState } from 'react';
+import { Loja, Grafico, Foguete } from './IlustracaoOnboarding';
 
 const SLIDES = [
   {
-    emoji: '🏪',
+    Arte: Loja,
     titulo: 'Gerencie seus pedidos',
     desc: 'Receba e confirme pedidos em tempo real',
   },
   {
-    emoji: '📊',
+    Arte: Grafico,
     titulo: 'Acompanhe suas vendas',
     desc: 'Relatórios e métricas do seu restaurante',
   },
   {
-    emoji: '🚀',
+    Arte: Foguete,
     titulo: 'Cresça com a Inksa',
     desc: 'Alcance mais clientes em Lages e região',
   },
@@ -87,7 +88,7 @@ export default function OnboardingSlides({ onComplete }) {
           visible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <span className="text-8xl select-none">{slide.emoji}</span>
+        <slide.Arte />
         <h2 className="text-2xl font-bold text-orange-500 text-center">{slide.titulo}</h2>
         <p className="text-gray-600 text-center px-8 text-base leading-relaxed">{slide.desc}</p>
       </div>

@@ -145,6 +145,13 @@ function AppRoutes() {
               </Route>
 
               <Route path="/dashboard" element={<Navigate to="/pedidos" replace />} />
+
+              {/* CATCH-ALL. Sem ele, qualquer endereco fora da lista acima
+                  renderizava NADA: tela branca, sem mensagem e sem caminho de
+                  volta. Medido em 26/12/2026 em /pagina-que-nao-existe.
+                  Cai na raiz, que ja decide: ProtectedRoute manda pro login
+                  quem nao tem sessao, e quem tem segue pros pedidos. */}
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
 
