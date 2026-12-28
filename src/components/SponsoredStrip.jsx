@@ -97,7 +97,7 @@ export default function SponsoredStrip() {
   return (
     <div
       onClick={clickable ? open : undefined}
-      className={`mx-3 sm:mx-0 mb-3 rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm flex items-center gap-3 ${clickable ? 'cursor-pointer hover:bg-gray-50 transition-colors' : ''}`}
+      className={`mb-3 rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm flex items-center gap-3 ${clickable ? 'cursor-pointer hover:bg-gray-50 transition-colors' : ''}`}
     >
       {current.image_url && (
         <img
