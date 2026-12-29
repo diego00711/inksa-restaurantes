@@ -104,7 +104,7 @@ export function SettingsPage() {
     segment: 'restaurante',
     restaurant_name: '', business_name: '', cnpj: '', phone: '',
     description: '', cuisine_type: '', category: '',
-    delivery_time: '', delivery_fee: 0, minimum_order: 0,
+    delivery_time: '', delivery_fee: 0, minimum_order: 0, delivery_fee_tiers: [],
     address_street: '', address_number: '', address_complement: '',
     address_neighborhood: '', address_city: '', address_state: '',
     address_zipcode: '', logo_url: '', is_open: false,
@@ -158,6 +158,18 @@ export function SettingsPage() {
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
+
+  // --- Faixas de frete da entrega propria ---
+  const tiers = Array.isArray(profileData.delivery_fee_tiers) ? profileData.delivery_fee_tiers : [];
+  const setTiers = (novas) => setProfileData((prev) => ({ ...prev, delivery_fee_tiers: novas }));
+  const handleTierChange = (idx, campo, valor) =>
+    setTiers(tiers.map((t, i) => (i === idx ? { ...t, [campo]: valor } : t)));
+  const addTier = () => {
+    const ultima = tiers[tiers.length - 1];
+    const proxKm = ultima && Number(ultima.ate_km) ? Number(ultima.ate_km) + 2 : 3;
+    setTiers([...tiers, { ate_km: proxKm, valor: '' }]);
+  };
+  const removeTier = (idx) => setTiers(tiers.filter((_, i) => i !== idx));
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -479,11 +491,70 @@ export function SettingsPage() {
                       className="mt-1 block w-full md:w-1/3 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                     />
                     <p className="mt-1 text-xs text-gray-600">
-                      Sua taxa é <strong>fixa em qualquer distância</strong>. Quem estiver
-                      além desse limite não vê a sua loja e não consegue pedir — assim
-                      você não recebe um pedido longe demais pagando o mesmo frete.
-                      Deixe em branco para atender toda a área da Inksa.
+                      {tiers.length > 0
+                        ? <>Você cobra <strong>por faixa de distância</strong> (abaixo). Quem estiver
+                          além deste limite, ou além da sua maior faixa, não consegue pedir.</>
+                        : <>Sua taxa é <strong>fixa em qualquer distância</strong>. Quem estiver
+                          além desse limite não vê a sua loja e não consegue pedir — assim
+                          você não recebe um pedido longe demais pagando o mesmo frete.</>}
+                      {' '}Deixe em branco para atender toda a área da Inksa.
                     </p>
+                  </div>
+
+                  {/* Frete por faixa: a loja cobra conforme a distância em vez
+                      de um valor só. Sem faixa nenhuma, vale a Taxa de Entrega
+                      acima — é o comportamento de sempre. */}
+                  <div className="md:col-span-3 pt-4 border-t border-orange-200">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-sm font-medium text-gray-700">
+                          Cobrar por distância <span className="text-gray-500 font-normal">(opcional)</span>
+                        </h3>
+                        <p className="mt-1 text-xs text-gray-600">
+                          Em vez de um valor único, cobre mais de quem mora longe. Enquanto
+                          não houver nenhuma faixa aqui, vale a <strong>Taxa de Entrega</strong> acima.
+                        </p>
+                      </div>
+                      <button
+                        type="button" onClick={addTier} disabled={!isEditing}
+                        className="shrink-0 px-3 py-2 text-sm font-medium text-orange-700 bg-white border border-orange-300 rounded-md hover:bg-orange-100 disabled:opacity-50"
+                      >
+                        + Faixa
+                      </button>
+                    </div>
+
+                    {tiers.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        {tiers.map((t, i) => (
+                          <div key={i} className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm text-gray-700">até</span>
+                            <input
+                              type="number" step="0.5" min="0" placeholder="km"
+                              value={t.ate_km ?? ''} disabled={!isEditing}
+                              onChange={(e) => handleTierChange(i, 'ate_km', e.target.value)}
+                              className="w-20 px-2 py-1 border border-gray-300 rounded-md text-sm"
+                            />
+                            <span className="text-sm text-gray-700">km, cobrar R$</span>
+                            <input
+                              type="number" step="0.01" min="0" placeholder="0,00"
+                              value={t.valor ?? ''} disabled={!isEditing}
+                              onChange={(e) => handleTierChange(i, 'valor', e.target.value)}
+                              className="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm"
+                            />
+                            <button
+                              type="button" onClick={() => removeTier(i)} disabled={!isEditing}
+                              className="px-2 py-1 text-sm text-red-600 hover:underline disabled:opacity-50"
+                            >
+                              remover
+                            </button>
+                          </div>
+                        ))}
+                        <p className="text-xs text-gray-600 pt-1">
+                          A ordem não importa: as faixas são organizadas da menor para a
+                          maior ao salvar. <strong>Acima da sua maior faixa a loja não entrega.</strong>
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

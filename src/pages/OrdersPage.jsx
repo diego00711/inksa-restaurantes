@@ -513,6 +513,33 @@ export function OrdersPage() {
           cardápio) e aparece em TODA tela. Aqui ele só pegava quem estava
           justamente no painel de pedidos. */}
 
+      {/* Frete por distância. Só para entrega própria — em pedido da plataforma
+          o frete é nosso e a loja não escolhe. Some assim que ela cadastra a
+          primeira faixa, pelo mesmo motivo do aviso de retirada logo abaixo:
+          aviso que continua depois de atendido vira ruído. */}
+      {isOwnDelivery && !(profile?.delivery_fee_tiers?.length > 0) && (
+        <AvisoNovidade id="frete-por-distancia-2026-12" titulo="Novo: cobrar o frete por distância">
+          <p>
+            Até agora sua taxa de entrega era <strong>uma só, para qualquer
+            endereço</strong> — quem mora a 1 km pagava o mesmo que quem mora a 7 km,
+            e a diferença saía do seu bolso.
+          </p>
+          <p className="mt-2">
+            Agora você pode cadastrar <strong>faixas</strong>: por exemplo R$ 8 até 3 km,
+            R$ 10 até 5 km e R$ 12 até 7 km. O cliente vê o valor da faixa dele no
+            carrinho, e <strong>acima da sua maior faixa ele não consegue pedir</strong>.
+          </p>
+          <p className="mt-2">
+            A distância é a <strong>do percurso</strong>, não a linha reta no mapa — é a
+            volta que seu entregador roda de verdade.
+          </p>
+          <p className="mt-2">
+            Para usar: <strong>Configurações → Cobrar por distância</strong>. Enquanto
+            você não criar nenhuma faixa, nada muda: continua valendo sua taxa fixa.
+          </p>
+        </AvisoNovidade>
+      )}
+
       {/* Retirada no local. O aviso mora AQUI, no painel de pedidos, e não na
           tela de Configurações: ninguém vai em Configurações procurar um botão
           cuja existência não conhece. Some quando a loja já ligou — aviso que
