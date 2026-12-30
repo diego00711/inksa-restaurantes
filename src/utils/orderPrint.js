@@ -81,6 +81,36 @@ function parseItems(raw) {
 
 const METODOS = { cash: 'Dinheiro', pix: 'PIX', credit: 'Cartão de crédito', debit: 'Cartão de débito' };
 
+// JÁ PAGO OU A COBRAR — a pergunta que a comanda precisa responder.
+//
+// 29/12/2026: a Moretti leu "Pagamento: Cartão de crédito" no pedido #1062 e
+// levou a maquininha junto com a entrega pra cobrar na porta. O pedido estava
+// pago no Asaas desde o checkout. O papel dizia a verdade e ainda assim
+// induziu ao erro: o nome do método não diz QUANDO ele foi usado, e quem sai
+// com a sacola lê "cartão" como "vai passar cartão". O cliente quase pagou
+// duas vezes pelo mesmo lanche.
+//
+// Pagar na entrega SÓ existe em DINHEIRO (payment_method='cash'): maquininha
+// não está no fluxo, nunca esteve. Todo o resto é cobrado no checkout, antes
+// de o pedido aparecer pro parceiro — o GET /api/orders filtra
+// `status != 'awaiting_payment'`, então uma comanda impressa é, por
+// construção, de um pedido pago. O app do cliente já decide igual, em
+// OrderTrackingPage: `pagouOnline = método !== 'cash'`.
+//
+// O status_pagamento entra como segunda trava, e chega aqui porque o SELECT do
+// backend é `o.*`. Se ele não vier 'approved' num método online (formato
+// antigo, estorno), o papel NÃO afirma que está pago: manda conferir no
+// painel, que é a única saída honesta.
+function situacaoDoPagamento(order) {
+  const metodo = String(order?.payment_method || '').toLowerCase();
+  const rotulo = METODOS[metodo] || order?.payment_method || '-';
+  const pago = String(order?.status_pagamento || '').toLowerCase();
+
+  if (metodo === 'cash') return { tipo: 'cobrar', rotulo };
+  if (pago === 'approved') return { tipo: 'pago', rotulo };
+  return { tipo: 'incerto', rotulo };
+}
+
 export function printOrder(order, restaurantName = '', entregaPropria = false) {
   const { itens, taxaNosItens } = parseItems(order?.items);
   // Subtotal e frete caem pro que dá pra calcular quando o campo não vem. Um
@@ -90,6 +120,8 @@ export function printOrder(order, restaurantName = '', entregaPropria = false) {
   const subtotal = Number(order?.total_amount_items ?? 0) || somaDosItens;
   const frete = Number(order?.delivery_fee ?? 0) || taxaNosItens;
   const total = Number(order?.total_amount ?? 0);
+  const pagamento = situacaoDoPagamento(order);
+  const trocoPara = Number(order?.change_for ?? 0);
   const cliente = order?.client_name || order?.client_first_name || 'Cliente';
   // O cupom é o papel que vai JUNTO com a entrega. Quem está na rua não tem
   // o painel aberto, então o telefone impresso é o único contato que ele
@@ -169,6 +201,14 @@ export function printOrder(order, restaurantName = '', entregaPropria = false) {
   .retirada { border: 2px solid #000; padding: 4px; margin-top: 8px; text-align: center; }
   .retirada .cod { font-size: 20px; font-weight: bold; letter-spacing: 4px; line-height: 1.2; }
   .retirada .rot { font-size: 10px; }
+  /* Caixa do pagamento: a MESMA moldura do código de retirada, porque pesa o
+     mesmo — é o que a pessoa precisa ver antes de sair com a sacola, não
+     enquanto confere a cozinha. A linha "Pagamento: X" continua existindo
+     acima, no meio dos valores; ela é o registro. Esta caixa é a instrução. */
+  .pgto { border: 2px solid #000; padding: 4px; margin-top: 8px; text-align: center; }
+  .pgto .forte { font-size: 15px; font-weight: bold; line-height: 1.25; }
+  .pgto .val { font-size: 20px; font-weight: bold; line-height: 1.2; }
+  .pgto .rot { font-size: 10px; }
   .rodape { text-align: center; margin-top: 10px; font-size: 11px; }
 </style></head>
 <body>
@@ -198,7 +238,20 @@ export function printOrder(order, restaurantName = '', entregaPropria = false) {
   ${subtotal ? `<div class="linha"><span>Subtotal</span><span>${brl(subtotal)}</span></div>` : ''}
   ${frete ? `<div class="linha"><span>Entrega</span><span>${brl(frete)}</span></div>` : ''}
   <div class="linha total"><span>TOTAL</span><span>${brl(total)}</span></div>
-  <div class="linha"><span>Pagamento</span><span>${escapeHtml(METODOS[order?.payment_method] || order?.payment_method || '-')}</span></div>
+  <div class="linha"><span>Pagamento</span><span>${escapeHtml(pagamento.rotulo)}</span></div>
+  ${pagamento.tipo === 'pago' ? `<div class="pgto">
+    <div class="forte">JÁ PAGO PELO APP</div>
+    <div class="rot">NÃO COBRAR NA ENTREGA</div>
+  </div>` : ''}
+  ${pagamento.tipo === 'cobrar' ? `<div class="pgto">
+    <div class="rot">COBRAR NA ENTREGA, EM DINHEIRO</div>
+    <div class="val">${brl(total)}</div>
+    ${trocoPara > 0 ? `<div class="rot">Levar troco para ${brl(trocoPara)}</div>` : ''}
+  </div>` : ''}
+  ${pagamento.tipo === 'incerto' ? `<div class="pgto">
+    <div class="forte">PAGAMENTO NÃO CONFIRMADO</div>
+    <div class="rot">Confira no painel antes de entregar.</div>
+  </div>` : ''}
   ${order?.notes ? `<div class="obs"><strong>Obs:</strong> ${escapeHtml(order.notes)}</div>` : ''}
   ${order?.pickup_code && !entregaPropria ? `<div class="retirada">
     <div class="rot">CODIGO DE RETIRADA</div>

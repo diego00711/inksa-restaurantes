@@ -24,7 +24,7 @@ const isDeliveryFeeItem = (item) => {
 
 // restaurantName vem de fora (da OrdersPage, que já tem o perfil carregado) só
 // pra sair no cabeçalho da comanda — é o mesmo nome que o botão do card usa.
-export function OrderDetailsModal({ order, onClose, restaurantName = '' }) {
+export function OrderDetailsModal({ order, onClose, restaurantName = '', entregaPropria = false }) {
   const [fullOrderDetails, setFullOrderDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -98,7 +98,13 @@ export function OrderDetailsModal({ order, onClose, restaurantName = '' }) {
         : `Imprima pelo navegador: ${ENDERECO_WEB}`);
       return;
     }
-    const ok = printOrder(alvo, restaurantName);
+    // O TERCEIRO ARGUMENTO NÃO É OPCIONAL NA PRÁTICA. Sem ele, printOrder
+    // assume entrega da Inksa e imprime o bloco "CÓDIGO DE RETIRADA — informe
+    // ao entregador, ele digita no app dele" — numa loja de entrega própria,
+    // onde entregador da Inksa não existe. É exatamente o erro que 07/10/2026
+    // corrigiu em OrdersPage e que sobreviveu aqui, porque este caminho de
+    // impressão (botão dentro do modal de detalhes) foi esquecido.
+    const ok = printOrder(alvo, restaurantName, entregaPropria);
     if (!ok) addToast('error', 'Nao foi possivel abrir a impressao.');
   };
 

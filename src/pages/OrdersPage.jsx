@@ -680,6 +680,7 @@ export function OrdersPage() {
         <OrderDetailsModal
           order={selectedOrder}
           restaurantName={profile?.restaurant_name || ''}
+          entregaPropria={isOwnDelivery}
           onClose={handleCloseModal}
         />
       )}
